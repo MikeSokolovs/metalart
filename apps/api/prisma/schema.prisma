@@ -1,0 +1,105 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "linux-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  NEW
+  IN_PRODUCTION
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+}
+
+enum Orientation {
+  PORTRAIT
+  LANDSCAPE
+}
+
+enum DeliveryMethod {
+  OMNIVA_LOCKER
+  ADDRESS
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  googleSub String?  @unique
+  name      String?
+  picture   String?
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  number        Int           @unique @default(autoincrement())
+  status        OrderStatus   @default(NEW)
+  paymentStatus PaymentStatus @default(UNPAID)
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId String?
+
+  customerName String
+  email        String
+  phone        String
+  locale       String @default("lv")
+
+  orientation Orientation
+  // Crop rectangle as fractions (0..1) of the auto-oriented original image.
+  cropX       Float
+  cropY       Float
+  cropW       Float
+  cropH       Float
+
+  photoKey          String
+  photoOriginalName String
+  photoMime         String
+  photoBytes        Int
+  photoWidth        Int
+  photoHeight       Int
+  // true when the cropped area has fewer pixels than recommended for 30x40 cm
+  lowResolution     Boolean @default(false)
+  previewKey        String
+
+  country        String
+  deliveryMethod DeliveryMethod
+  lockerName     String?
+  city           String?
+  street         String?
+  postcode       String?
+
+  priceCents    Int
+  shippingCents Int
+  totalCents    Int
+
+  // Filled in once Stripe is connected
+  stripeSessionId String?
+  paidAt          DateTime?
+
+  trackingNumber String?
+  adminNote      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

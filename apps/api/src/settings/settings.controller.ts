@@ -1,0 +1,38 @@
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
+import { AdminGuard } from '../auth/guards';
+import { config } from '../config';
+import { SettingsService, pricingSchema } from './settings.service';
+
+@Controller()
+export class SettingsController {
+  constructor(private readonly settings: SettingsService) {}
+
+  /** Everything the storefront needs to render prices and the Google button. */
+  @Get('config')
+  async publicConfig() {
+    return {
+      googleClientId: config.googleClientId,
+      devLogin: config.devLogin,
+      pricing: await this.settings.getPricing(),
+      minPhotoBytes: config.minPhotoBytes,
+      maxPhotoBytes: config.maxPhotoBytes,
+      recommendedShortSide: config.recommendedShortSide,
+      recommendedLongSide: config.recommendedLongSide,
+    };
+  }
+
+  @Put('admin/settings/pricing')
+  @UseGuards(AdminGuard)
+  updatePricing(@Body() body: unknown) {
+    const parsed = pricingSchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException('Invalid pricing');
+    return this.settings.setPricing(parsed.data);
+  }
+}

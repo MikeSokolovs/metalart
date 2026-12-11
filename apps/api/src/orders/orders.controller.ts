@@ -1,0 +1,96 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpException,
+  HttpStatus,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Request } from 'express';
+import { join } from 'node:path';
+import type { SessionUser } from '../auth/auth.service';
+import {
+  AdminGuard,
+  AuthGuard,
+  CurrentUser,
+  OptionalAuthGuard,
+} from '../auth/guards';
+import { config } from '../config';
+import { OrdersService } from './orders.service';
+
+/** Small in-memory limiter so nobody can fill the disk with uploads. */
+const WINDOW_MS = 60 * 60 * 1000;
+const MAX_PER_WINDOW = 10;
+const hits = new Map<string, number[]>();
+
+function rateLimit(ip: string) {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= MAX_PER_WINDOW) {
+    throw new HttpException(
+      { code: 'RATE_LIMITED', message: 'Too many orders, try again later' },
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+}
+
+@Controller('orders')
+export class OrdersController {
+  constructor(private readonly orders: OrdersService) {}
+
+  @Post()
+  @UseGuards(OptionalAuthGuard)
+  @UseInterceptors(
+    FileInterceptor('photo', {
+      dest: join(config.uploadDir, 'tmp'),
+      limits: { fileSize: config.maxPhotoBytes, files: 1 },
+    }),
+  )
+  create(
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Body('data') data: string,
+    @CurrentUser() user: SessionUser | null,
+    @Req() req: Request,
+  ) {
+    rateLimit(req.ip ?? 'unknown');
+    return this.orders.create(file, data, user);
+  }
+
+  @Get('mine')
+  @UseGuards(AuthGuard)
+  mine(@CurrentUser() user: SessionUser) {
+    return this.orders.listForUser(user.id);
+  }
+}
+
+@Controller('admin/orders')
+@UseGuards(AdminGuard)
+export class AdminOrdersController {
+  constructor(private readonly orders: OrdersService) {}
+
+  @Get()
+  list(@Query() query: { status?: string; q?: string; page?: string }) {
+    return this.orders.adminList(query);
+  }
+
+  @Get(':id')
+  get(@Param('id') id: string) {
+    return this.orders.adminGet(id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() body: unknown) {
+    return this.orders.adminUpdate(id, body);
+  }
+}

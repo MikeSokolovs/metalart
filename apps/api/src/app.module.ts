@@ -1,0 +1,46 @@
+import { Controller, Get, Module } from '@nestjs/common';
+import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
+import { AdminGuard, AuthGuard, OptionalAuthGuard } from './auth/guards';
+import { FilesController } from './files/files.controller';
+import { StorageService } from './files/storage.service';
+import { OmnivaController } from './omniva/omniva.controller';
+import {
+  AdminOrdersController,
+  OrdersController,
+} from './orders/orders.controller';
+import { OrdersService } from './orders/orders.service';
+import { PrismaService } from './prisma.service';
+import { SettingsController } from './settings/settings.controller';
+import { SettingsService } from './settings/settings.service';
+
+@Controller()
+class HealthController {
+  @Get('health')
+  health() {
+    return { ok: true };
+  }
+}
+
+@Module({
+  controllers: [
+    HealthController,
+    AuthController,
+    SettingsController,
+    OrdersController,
+    AdminOrdersController,
+    FilesController,
+    OmnivaController,
+  ],
+  providers: [
+    PrismaService,
+    AuthService,
+    AuthGuard,
+    OptionalAuthGuard,
+    AdminGuard,
+    StorageService,
+    SettingsService,
+    OrdersService,
+  ],
+})
+export class AppModule {}

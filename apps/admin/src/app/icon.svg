@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MetalArt">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbfcfd"/>
+      <stop offset=".32" stop-color="#b9c0c9"/>
+      <stop offset=".5" stop-color="#eef1f4"/>
+      <stop offset=".72" stop-color="#8d96a1"/>
+      <stop offset="1" stop-color="#d9dee4"/>
+    </linearGradient>
+    <linearGradient id="heat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffc94d"/>
+      <stop offset=".5" stop-color="#ff6f61"/>
+      <stop offset="1" stop-color="#7c6cff"/>
+    </linearGradient>
+    <clipPath id="plate"><rect x="11" y="3" width="42" height="58" rx="7"/></clipPath>
+  </defs>
+  <!-- aluminium panel, 3:4 like the print -->
+  <rect x="11" y="3" width="42" height="58" rx="7" fill="url(#steel)"/>
+  <g clip-path="url(#plate)">
+    <!-- light glint across brushed metal -->
+    <path d="M-4 30 L40 -6 L48 -6 L4 30 Z" fill="#fff" opacity=".45"/>
+    <!-- sun -->
+    <circle cx="41.5" cy="17.5" r="5.5" fill="url(#heat)"/>
+    <!-- "M" that reads as mountains in a photo -->
+    <path d="M11 61 V46 L24.5 24 L32 36.5 L39.5 24 L53 46 V61 Z" fill="#101215"/>
+    <path d="M24.5 24 L28.4 30.5 L24.5 34 L20.6 30.4 Z M39.5 24 L43.4 30.4 L39.5 34 L35.6 30.5 Z" fill="url(#heat)"/>
+  </g>
+</svg>

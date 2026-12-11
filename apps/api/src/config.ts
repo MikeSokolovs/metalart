@@ -1,0 +1,38 @@
+import { resolve } from 'node:path';
+
+const list = (v: string | undefined) =>
+  (v ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+const isProd = process.env.NODE_ENV === 'production';
+
+if (isProd && !process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET must be set in production');
+}
+
+export const config = {
+  isProd,
+  port: Number(process.env.PORT ?? 4000),
+  jwtSecret: process.env.JWT_SECRET ?? 'dev-secret',
+  googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
+  adminEmails: list(process.env.ADMIN_EMAILS).map((e) => e.toLowerCase()),
+  corsOrigins: list(process.env.CORS_ORIGINS),
+  uploadDir: resolve(process.env.UPLOAD_DIR ?? './data/uploads'),
+  publicApiUrl: (
+    process.env.PUBLIC_API_URL ?? `http://localhost:${process.env.PORT ?? 4000}`
+  ).replace(/\/$/, ''),
+  // Never honoured in production, whatever the env says.
+  devLogin: !isProd && process.env.DEV_LOGIN === 'true',
+
+  /** Photos smaller than this are rejected: too little detail for a 30x40 cm print. */
+  minPhotoBytes: 2 * 1024 * 1024,
+  maxPhotoBytes: 40 * 1024 * 1024,
+  /** Recommended pixels on the short / long side of the printed area. */
+  recommendedShortSide: 2000,
+  recommendedLongSide: 3000,
+};
+
+export const isAdminEmail = (email: string) =>
+  config.adminEmails.includes(email.toLowerCase());
