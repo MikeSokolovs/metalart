@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LOCALES, useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { GoogleSignIn } from './GoogleSignIn';
@@ -21,6 +21,26 @@ export function Header() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // The account menu closes on a click outside it, on Escape, and after a choice.
+  const accountRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = () => accountRef.current?.removeAttribute('open');
+    const onPointer = (e: PointerEvent) => {
+      const el = accountRef.current;
+      if (el?.open && !el.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
+  const closeAccount = () => accountRef.current?.removeAttribute('open');
 
   // Lock page scroll while the mobile menu is open.
   useEffect(() => {
@@ -75,7 +95,7 @@ export function Header() {
             <div className="deskOnly headerAccount">
               {ready &&
                 (user ? (
-                  <details className="account">
+                  <details className="account" ref={accountRef}>
                     <summary aria-label={user.email}>
                       {user.picture ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -86,8 +106,16 @@ export function Header() {
                     </summary>
                     <div className="accountMenu">
                       <div className="accountEmail">{user.email}</div>
-                      <Link href={href('/orders')}>{t.myOrders}</Link>
-                      <button type="button" onClick={logout}>
+                      <Link href={href('/orders')} onClick={closeAccount}>
+                        {t.myOrders}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeAccount();
+                          logout();
+                        }}
+                      >
                         {t.logout}
                       </button>
                     </div>

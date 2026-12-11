@@ -151,16 +151,15 @@ code {
 }
 
 .logoWord {
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: 0.06em;
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .logoWord b {
-  background: var(--heat);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-weight: inherit;
+  color: #e2562f;
 }
 
 .logoTag {

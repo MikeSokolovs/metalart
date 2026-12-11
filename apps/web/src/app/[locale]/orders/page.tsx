@@ -8,7 +8,7 @@ import { useI18n } from '../../../lib/i18n';
 import { useSession } from '../../../lib/session';
 
 export default function MyOrdersPage() {
-  const { t, locale, money, date, href } = useI18n();
+  const { t, locale, money, date, href, countryName } = useI18n();
   const { user, token, ready } = useSession();
   const [orders, setOrders] = useState<CustomerOrder[] | null>(null);
 
@@ -22,10 +22,19 @@ export default function MyOrdersPage() {
       .catch(() => setOrders([]));
   }, [token]);
 
+  const STEPS = ['NEW', 'IN_PRODUCTION', 'SHIPPED', 'COMPLETED'] as const;
+
   return (
     <main className="section page">
-      <div className="wrap narrow">
-        <h1 className="sectionTitle">{t.ordersTitle}</h1>
+      <div className="wrap ordersWrap">
+        <div className="pageHead">
+          <h1 className="sectionTitle">{t.ordersTitle}</h1>
+          {user && (
+            <Link className="btn" href={href('#order')}>
+              {t.ordersNew}
+            </Link>
+          )}
+        </div>
 
         {ready && !user && (
           <div className="card center">
@@ -37,37 +46,77 @@ export default function MyOrdersPage() {
         {user && orders?.length === 0 && (
           <div className="card center">
             <p>{t.ordersEmpty}</p>
-            <Link className="btn" href={href('#order')}>
-              {t.ordersNew}
-            </Link>
           </div>
         )}
 
         <ul className="orderList">
-          {orders?.map((o) => (
-            <li key={o.id} className="card orderItem">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={o.previewUrl} alt="" />
-              <div>
-                <div className="orderHead">
-                  <b>{o.code}</b>
-                  <span className={`badge s-${o.status}`}>{t[`status_${o.status}`]}</span>
+          {orders?.map((o) => {
+            const at = STEPS.indexOf(o.status as (typeof STEPS)[number]);
+            return (
+              <li key={o.id} className="card orderItem">
+                <div className={`orderThumb ${o.orientation === 'PORTRAIT' ? 'p' : 'l'}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={o.previewUrl} alt="" />
                 </div>
-                <p>
-                  {date(o.createdAt)} · {o.orientation === 'PORTRAIT' ? '30 × 40' : '40 × 30'} cm ·{' '}
+
+                <div className="orderBody">
+                  <div className="orderHead">
+                    <b>{o.code}</b>
+                    <span className={`badge s-${o.status}`}>{t[`status_${o.status}`]}</span>
+                    <span className="orderDate">{date(o.createdAt)}</span>
+                  </div>
+
+                  {o.status !== 'CANCELLED' && (
+                    <ol className="track" aria-label={t[`status_${o.status}`]}>
+                      {STEPS.map((st, i) => (
+                        <li key={st} className={i < at ? 'done' : i === at ? 'now' : ''}>
+                          <i aria-hidden />
+                          <span>{t[`status_${st}`]}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+
+                  <dl className="orderMeta">
+                    <div>
+                      <dt>{t.sumPrint}</dt>
+                      <dd>
+                        {o.orientation === 'PORTRAIT' ? t.portrait : t.landscape},{' '}
+                        {o.orientation === 'PORTRAIT' ? '30 × 40' : '40 × 30'} cm
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{t.sumShipping}</dt>
+                      <dd>
+                        {o.deliveryMethod === 'OMNIVA_LOCKER' ? t.shipLocker : t.shipAddress},{' '}
+                        {countryName(o.country)}
+                        {o.lockerName && <small>{o.lockerName}</small>}
+                        {o.trackingNumber && (
+                          <small>
+                            {t.tracking}: <b>{o.trackingNumber}</b>
+                          </small>
+                        )}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="orderSum">
                   <b>{money(o.totalCents)}</b>
-                </p>
-                <p className="muted">
-                  {o.paymentStatus === 'PAID'
-                    ? t.paid
-                    : o.paymentStatus === 'REFUNDED'
-                      ? t.refunded
-                      : t.unpaid}
-                  {o.trackingNumber && ` · ${t.tracking}: ${o.trackingNumber}`}
-                </p>
-              </div>
-            </li>
-          ))}
+                  <span className={o.paymentStatus === 'PAID' ? 'good' : 'muted'}>
+                    {o.paymentStatus === 'PAID'
+                      ? t.paid
+                      : o.paymentStatus === 'REFUNDED'
+                        ? t.refunded
+                        : t.unpaid}
+                  </span>
+                  <small>
+                    {money(o.priceCents)} + {money(o.shippingCents)}
+                  </small>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </main>
