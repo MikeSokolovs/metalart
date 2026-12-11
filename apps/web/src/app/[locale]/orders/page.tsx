@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { GoogleSignIn } from '../../components/GoogleSignIn';
-import { CustomerOrder, api } from '../../lib/api';
-import { useI18n } from '../../lib/i18n';
-import { useSession } from '../../lib/session';
+import { GoogleSignIn } from '../../../components/GoogleSignIn';
+import { CustomerOrder, api } from '../../../lib/api';
+import { useI18n } from '../../../lib/i18n';
+import { useSession } from '../../../lib/session';
 
 export default function MyOrdersPage() {
-  const { t, locale, money, date } = useI18n();
+  const { t, locale, money, date, href } = useI18n();
   const { user, token, ready } = useSession();
   const [orders, setOrders] = useState<CustomerOrder[] | null>(null);
 
@@ -23,7 +23,7 @@ export default function MyOrdersPage() {
   }, [token]);
 
   return (
-    <main className="section">
+    <main className="section page">
       <div className="wrap narrow">
         <h1 className="sectionTitle">{t.ordersTitle}</h1>
 
@@ -37,7 +37,7 @@ export default function MyOrdersPage() {
         {user && orders?.length === 0 && (
           <div className="card center">
             <p>{t.ordersEmpty}</p>
-            <Link className="btn" href="/#order">
+            <Link className="btn" href={href('#order')}>
               {t.ordersNew}
             </Link>
           </div>

@@ -1,12 +1,13 @@
 'use client';
 
 import { ReactNode } from 'react';
+import type { Locale } from '../lib/dict';
 import { I18nProvider } from '../lib/i18n';
 import { SessionProvider } from '../lib/session';
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
-    <I18nProvider>
+    <I18nProvider locale={locale}>
       <SessionProvider>{children}</SessionProvider>
     </I18nProvider>
   );

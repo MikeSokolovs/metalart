@@ -1,65 +1,145 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { LOCALES, useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { GoogleSignIn } from './GoogleSignIn';
 import { Logo } from './Logo';
 
 export function Header() {
-  const { t, locale, setLocale } = useI18n();
+  const { t, locale, href } = useI18n();
   const { user, ready, logout } = useSession();
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Lock page scroll while the mobile menu is open.
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  // Same page in another language: swap the first path segment.
+  const inLocale = (l: string) => pathname.replace(/^\/[a-z]{2}(?=\/|$)/, `/${l}`);
+
+  const links = [
+    [href('#how'), t.navHow],
+    [href('#gallery'), t.navGallery],
+    [href('#delivery'), t.navDelivery],
+    [href('#faq'), t.navFaq],
+  ] as const;
+
+  const langSwitch = (
+    <div className="lang" role="group" aria-label="Language">
+      {LOCALES.map((l) => (
+        <Link
+          key={l}
+          href={inLocale(l)}
+          hrefLang={l}
+          className={l === locale ? 'active' : ''}
+          aria-current={l === locale ? 'true' : undefined}
+        >
+          {l.toUpperCase()}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
-    <header className="header">
-      <div className="wrap headerRow">
-        <Link href="/" aria-label="MetalArt">
-          <Logo />
-        </Link>
-        <nav className="nav" aria-label="Main">
-          <Link href="/#gallery">{t.navGallery}</Link>
-          <Link href="/#order">{t.navOrder}</Link>
-          <Link href="/#delivery">{t.navDelivery}</Link>
-          <Link href="/#faq">{t.navFaq}</Link>
-        </nav>
-        <div className="headerRight">
-          <div className="lang" role="group" aria-label="Language">
-            {LOCALES.map((l) => (
-              <button
-                key={l}
-                type="button"
-                className={l === locale ? 'active' : ''}
-                aria-pressed={l === locale}
-                onClick={() => setLocale(l)}
-              >
-                {l.toUpperCase()}
-              </button>
+    <>
+      <header className={`header ${scrolled ? 'scrolled' : ''}`}>
+        <div className="headerBar">
+          <Link href={href()} aria-label="MetalArt" onClick={() => setOpen(false)}>
+            <Logo />
+          </Link>
+          <nav className="nav" aria-label="Main">
+            {links.map(([to, label]) => (
+              <Link key={to} href={to}>
+                {label}
+              </Link>
             ))}
+          </nav>
+          <div className="headerRight">
+            {langSwitch}
+            <div className="deskOnly headerAccount">
+              {ready &&
+                (user ? (
+                  <details className="account">
+                    <summary aria-label={user.email}>
+                      {user.picture ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={user.picture} alt="" referrerPolicy="no-referrer" />
+                      ) : (
+                        <span className="avatar">{user.email[0].toUpperCase()}</span>
+                      )}
+                    </summary>
+                    <div className="accountMenu">
+                      <div className="accountEmail">{user.email}</div>
+                      <Link href={href('/orders')}>{t.myOrders}</Link>
+                      <button type="button" onClick={logout}>
+                        {t.logout}
+                      </button>
+                    </div>
+                  </details>
+                ) : (
+                  <GoogleSignIn locale={locale} />
+                ))}
+            </div>
+            <Link className="btn btnSmall deskOnly" href={href('#order')}>
+              {t.navOrder}
+            </Link>
+            <button
+              type="button"
+              className={`burger ${open ? 'open' : ''}`}
+              aria-label={open ? t.close : t.menu}
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
+              <span />
+              <span />
+            </button>
           </div>
+        </div>
+      </header>
+
+      <div className={`sheet ${open ? 'open' : ''}`} aria-hidden={!open}>
+        <nav className="sheetNav" aria-label="Mobile">
+          {links.map(([to, label], i) => (
+            <Link key={to} href={to} onClick={() => setOpen(false)} style={{ transitionDelay: `${60 + i * 40}ms` }}>
+              {label}
+            </Link>
+          ))}
+          {user && (
+            <Link href={href('/orders')} onClick={() => setOpen(false)} style={{ transitionDelay: '220ms' }}>
+              {t.myOrders}
+            </Link>
+          )}
+        </nav>
+        <div className="sheetFoot">
           {ready &&
             (user ? (
-              <details className="account">
-                <summary aria-label={user.email}>
-                  {user.picture ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={user.picture} alt="" referrerPolicy="no-referrer" />
-                  ) : (
-                    <span className="avatar">{user.email[0].toUpperCase()}</span>
-                  )}
-                </summary>
-                <div className="accountMenu">
-                  <div className="accountEmail">{user.email}</div>
-                  <Link href="/orders">{t.myOrders}</Link>
-                  <button type="button" onClick={logout}>
-                    {t.logout}
-                  </button>
-                </div>
-              </details>
+              <button type="button" className="btn btnGhost" onClick={logout}>
+                {t.logout} · {user.email}
+              </button>
             ) : (
-              <GoogleSignIn locale={locale} />
+              open && <GoogleSignIn locale={locale} size="large" />
             ))}
+          <Link className="btn btnLarge" href={href('#order')} onClick={() => setOpen(false)}>
+            {t.heroCta}
+          </Link>
         </div>
       </div>
-    </header>
+    </>
   );
 }

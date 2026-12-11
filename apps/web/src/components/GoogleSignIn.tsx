@@ -68,7 +68,7 @@ export function GoogleSignIn({
         });
         ref.current.replaceChildren();
         window.google.accounts.id.renderButton(ref.current, {
-          theme: 'filled_black',
+          theme: 'outline',
           shape: 'pill',
           size,
           text: 'signin_with',
