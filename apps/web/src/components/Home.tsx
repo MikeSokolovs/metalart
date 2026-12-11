@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import PhotoSwipeLightbox from 'photoswipe/lightbox';
+import 'photoswipe/style.css';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
@@ -8,7 +10,21 @@ import { Logo } from './Logo';
 import { OrderBuilder } from './OrderBuilder';
 import { Reveal } from './Reveal';
 
-/** Responsive picture: an 800px file for phones, 1600px for larger screens. */
+/** Pixel size of the full-resolution files opened in the zoom viewer. */
+const FULL: Record<string, [number, number]> = {
+  hero: [1856, 2304],
+  'room-sofa': [2528, 1696],
+  'room-family': [1856, 2304],
+  'shelf-pet': [2048, 2048],
+  detail: [2048, 2048],
+  back: [2048, 2048],
+  unboxing: [2528, 1696],
+};
+
+/**
+ * Responsive picture: an 800px file for phones, 1600px for larger screens.
+ * Pictures listed in FULL open in the zoom viewer when tapped.
+ */
 function Pic({
   name,
   alt,
@@ -24,7 +40,9 @@ function Pic({
   sizes: string;
   eager?: boolean;
 }) {
-  return (
+  const { t } = useI18n();
+  const full = FULL[name];
+  const img = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`/img/${name}.webp`}
@@ -37,6 +55,21 @@ function Pic({
       fetchPriority={eager ? 'high' : undefined}
       decoding="async"
     />
+  );
+  if (!full) return img;
+  return (
+    <a
+      className="zoomLink"
+      href={`/img/${name}-full.webp`}
+      data-pswp-width={full[0]}
+      data-pswp-height={full[1]}
+      data-cropped="true"
+      target="_blank"
+      rel="noreferrer"
+      aria-label={alt ? `${t.zoomIn}: ${alt}` : t.zoomIn}
+    >
+      {img}
+    </a>
   );
 }
 
@@ -87,18 +120,47 @@ export function Home() {
     return () => io.disconnect();
   }, []);
 
+  // Full-screen picture viewer with pinch / wheel / double-tap zoom.
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!mainRef.current) return;
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: mainRef.current,
+      children: 'a.zoomLink',
+      pswpModule: () => import('photoswipe'),
+      bgOpacity: 0.92,
+      wheelToZoom: true,
+      secondaryZoomLevel: 2,
+      maxZoomLevel: 4,
+      padding: { top: 24, bottom: 24, left: 12, right: 12 },
+      closeTitle: t.close,
+      zoomTitle: t.zoomIn,
+      arrowPrevTitle: t.prev,
+      arrowNextTitle: t.next,
+    });
+    lightbox.init();
+    return () => lightbox.destroy();
+  }, [t]);
+
   const marquee = [...t.marquee, ...t.marquee];
+  const [origin, originNote] = t.heroBadge.split(' · ');
 
   return (
-    <main>
+    <main ref={mainRef}>
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section className="hero" ref={heroRef}>
         <div className="heroGlow" aria-hidden />
         <div className="wrap heroGrid">
           <div className="heroCopy">
-            <p className="pill">
-              <i aria-hidden />
-              {t.heroBadge}
+            <p className="origin">
+              <span className="flagLV" role="img" aria-label="Latvija" />
+              <b>{origin}</b>
+              {originNote && (
+                <>
+                  <i aria-hidden />
+                  <span>{originNote}</span>
+                </>
+              )}
             </p>
             <h1>
               <span className="line">

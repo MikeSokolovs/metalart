@@ -541,25 +541,37 @@ main {
   align-items: center;
   gap: clamp(32px, 5vw, 80px);
 }
-.pill {
-  display: inline-flex;
+/* Origin label: Latvian flag + small caps, like a maker's tag. */
+.origin {
+  display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 14px 7px 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--text);
-  box-shadow: 0 1px 2px rgba(40, 30, 10, 0.05);
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
-.pill i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--good);
-  box-shadow: 0 0 0 0 rgba(31, 138, 76, 0.5);
-  animation: pulse 2.4s ease-out infinite;
+.origin b {
+  font-weight: 700;
+  color: var(--ink);
+}
+.origin i {
+  width: 28px;
+  height: 1px;
+  background: var(--line-strong);
+}
+.flagLV {
+  flex: none;
+  width: 30px;
+  height: 15px;
+  border-radius: 2px;
+  background: linear-gradient(#9e3039 0 40%, #fff 40% 60%, #9e3039 60%);
+  box-shadow:
+    0 0 0 1px rgba(23, 20, 15, 0.08),
+    0 2px 6px -2px rgba(23, 20, 15, 0.35);
+  transform: rotate(-4deg);
 }
 .hero h1 {
   margin-top: 22px;
@@ -596,7 +608,7 @@ main {
   flex-wrap: wrap;
   gap: 12px;
 }
-.pill,
+.origin,
 .heroText,
 .heroActions,
 .stats {
@@ -968,6 +980,80 @@ main {
   margin-top: 14px;
   font-size: 13px;
   color: var(--muted);
+}
+
+/* ── Zoom viewer (PhotoSwipe) ───────────────────────────────────────── */
+.zoomLink {
+  display: contents;
+}
+.zoomLink img {
+  cursor: zoom-in;
+}
+.tileCap {
+  pointer-events: none;
+}
+.heroFrame,
+.howArt,
+.shot,
+.tilePhoto {
+  position: relative;
+}
+/* Small "expand" badge so it is clear the picture opens. */
+.heroFrame::before,
+.howArt::before,
+.shot::before,
+.tilePhoto::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317140f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6'/%3E%3C/svg%3E")
+    center / 18px no-repeat;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+.heroFrame:hover::before,
+.howArt:hover::before,
+.shot:hover::before,
+.tilePhoto:hover::before {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .heroFrame::before,
+  .howArt::before,
+  .shot::before,
+  .tilePhoto::before {
+    opacity: 1;
+    transform: none;
+    width: 32px;
+    height: 32px;
+    background-size: 15px;
+  }
+}
+.pswp {
+  --pswp-bg: #14110d;
+  --pswp-icon-color: #fff;
+  --pswp-icon-color-secondary: #14110d;
+  --pswp-icon-stroke-width: 1.5px;
+}
+.pswp__img {
+  border-radius: 6px;
+}
+.pswp__counter {
+  font-family: var(--font-display), sans-serif;
+  font-size: 15px;
 }
 
 /* ── Order builder ──────────────────────────────────────────────────── */

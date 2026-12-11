@@ -536,6 +536,9 @@ const ruX = {
   faq5a: 'Изготовление занимает 3–5 рабочих дней, затем отправляем через Omniva. Когда посылка уйдёт, пришлём трек-номер.',
   footerTagline: 'Фото на алюминии. Яркие воспоминания на твоей стене.',
   stickyCta: 'Создать картину',
+  zoomIn: 'Увеличить',
+  prev: 'Назад',
+  next: 'Вперёд',
 };
 
 const lvX: typeof ruX = {
@@ -589,6 +592,9 @@ const lvX: typeof ruX = {
   faq5a: 'Izgatavošana aizņem 3–5 darba dienas, pēc tam nosūtām ar Omniva. Kad sūtījums būs ceļā, atsūtīsim tā numuru.',
   footerTagline: 'Foto uz alumīnija. Spilgtas atmiņas uz tavas sienas.',
   stickyCta: 'Izveidot gleznu',
+  zoomIn: 'Palielināt',
+  prev: 'Iepriekšējais',
+  next: 'Nākamais',
 };
 
 const enX: typeof ruX = {
@@ -642,6 +648,9 @@ const enX: typeof ruX = {
   faq5a: 'Production takes 3–5 working days, then we ship with Omniva. We send the tracking number once the parcel is on its way.',
   footerTagline: 'Photo prints on aluminium. Bright memories on your wall.',
   stickyCta: 'Create your print',
+  zoomIn: 'Zoom in',
+  prev: 'Previous',
+  next: 'Next',
 };
 
 export type Locale = 'lv' | 'ru' | 'en';
