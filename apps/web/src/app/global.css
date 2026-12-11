@@ -1858,9 +1858,6 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ── My orders ──────────────────────────────────────────────────────── */
-.ordersWrap {
-  max-width: 1080px;
-}
 .pageHead {
   display: flex;
   align-items: center;
