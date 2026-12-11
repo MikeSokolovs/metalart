@@ -9,7 +9,7 @@ COPY apps/admin/package.json apps/admin/
 RUN npm ci
 COPY . .
 RUN npx prisma generate --schema apps/api/prisma/schema.prisma
-RUN cd apps/api && npx webpack-cli build --node-env=production
+RUN cd apps/api && NODE_ENV=production npx webpack-cli build
 
 FROM node:24-slim
 WORKDIR /app
