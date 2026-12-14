@@ -723,5 +723,5 @@ export const INTL: Record<Locale, string> = { lv: 'lv-LV', ru: 'ru-RU', en: 'en-
 export const HREFLANG: Record<Locale, string> = { lv: 'lv', ru: 'ru', en: 'en' };
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://web-production-e1cfcacc.up.railway.app'
+  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.metalabilde.lv'
 ).replace(/\/$/, '');
