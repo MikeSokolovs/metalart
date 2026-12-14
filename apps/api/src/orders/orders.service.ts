@@ -33,6 +33,7 @@ const createOrderSchema = z.object({
   phone: text(5, 30),
   locale: z.enum(['lv', 'ru', 'en']).default('lv'),
   orientation: z.enum(['PORTRAIT', 'LANDSCAPE']),
+  led: z.boolean().default(false),
   crop: z.object({ x: fraction, y: fraction, w: fraction, h: fraction }),
   country: z.enum(COUNTRIES),
   lockerName: optionalText(200),
@@ -169,6 +170,7 @@ export class OrdersService {
 
     const pricing = await this.settings.getPricing();
     const shippingCents = this.settings.shippingFor(pricing, data.country);
+    const priceCents = data.led ? pricing.ledPrintCents : pricing.printCents;
 
     try {
       const order = await this.prisma.order.create({
@@ -179,6 +181,7 @@ export class OrdersService {
           phone: data.phone,
           locale: data.locale,
           orientation: data.orientation,
+          led: data.led,
           cropX: crop.x,
           cropY: crop.y,
           cropW: crop.w,
@@ -197,9 +200,9 @@ export class OrdersService {
           city: locker ? null : data.city,
           street: locker ? null : data.street,
           postcode: locker ? null : data.postcode,
-          priceCents: pricing.printCents,
+          priceCents,
           shippingCents,
-          totalCents: pricing.printCents + shippingCents,
+          totalCents: priceCents + shippingCents,
         },
       });
       return this.toCustomerDto(order);
@@ -290,6 +293,7 @@ export class OrdersService {
       status: o.status,
       paymentStatus: o.paymentStatus,
       orientation: o.orientation,
+      led: o.led,
       country: o.country,
       deliveryMethod: o.deliveryMethod,
       lockerName: o.lockerName,

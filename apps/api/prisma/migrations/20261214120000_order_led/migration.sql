@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Order" ADD COLUMN "led" BOOLEAN NOT NULL DEFAULT false;

@@ -6,6 +6,7 @@ import { useSession } from '../../lib/session';
 
 const FIELDS = [
   ['print', 'Картина 30 × 40 см'],
+  ['led', 'Картина 30 × 40 см с LED-подсветкой'],
   ['LV', 'Доставка: Латвия (пакомат)'],
   ['LT', 'Доставка: Литва (пакомат)'],
   ['EE', 'Доставка: Эстония (пакомат)'],
@@ -27,6 +28,7 @@ export default function SettingsPage() {
       .then(({ pricing: p }) =>
         setValues({
           print: toEuros(p.printCents),
+          led: toEuros(p.ledPrintCents ?? 7500),
           LV: toEuros(p.shipping.LV),
           LT: toEuros(p.shipping.LT),
           EE: toEuros(p.shipping.EE),
@@ -55,6 +57,7 @@ export default function SettingsPage() {
         token,
         body: {
           printCents: cents.print,
+          ledPrintCents: cents.led,
           shipping: { LV: cents.LV, LT: cents.LT, EE: cents.EE, OTHER: cents.OTHER },
         },
       });

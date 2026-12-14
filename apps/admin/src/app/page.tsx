@@ -123,6 +123,7 @@ export default function OrdersPage() {
                   <div className="muted small">{dateTime(o.createdAt)}</div>
                   <div className="muted small">
                     {o.orientation === 'PORTRAIT' ? '30 × 40 верт.' : '40 × 30 гориз.'}
+                    {o.led ? ' · LED' : ''}
                     {o.lowResolution && <span className="warn"> · низкое разрешение</span>}
                   </div>
                 </td>

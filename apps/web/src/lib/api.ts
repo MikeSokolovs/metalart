@@ -65,6 +65,7 @@ export function upload<T>(
 
 export interface Pricing {
   printCents: number;
+  ledPrintCents: number;
   shipping: { LV: number; LT: number; EE: number; OTHER: number };
 }
 
@@ -81,7 +82,7 @@ export interface PublicConfig {
 export const DEFAULT_CONFIG: PublicConfig = {
   googleClientId: '',
   devLogin: false,
-  pricing: { printCents: 4500, shipping: { LV: 500, LT: 800, EE: 800, OTHER: 1000 } },
+  pricing: { printCents: 4500, ledPrintCents: 7500, shipping: { LV: 500, LT: 800, EE: 800, OTHER: 1000 } },
   minPhotoBytes: 1 * 1024 * 1024,
   maxPhotoBytes: 40 * 1024 * 1024,
   recommendedShortSide: 2000,
@@ -109,6 +110,7 @@ export interface CustomerOrder {
   status: OrderStatus;
   paymentStatus: 'UNPAID' | 'PAID' | 'REFUNDED';
   orientation: 'PORTRAIT' | 'LANDSCAPE';
+  led: boolean;
   country: string;
   deliveryMethod: 'OMNIVA_LOCKER' | 'ADDRESS';
   lockerName: string | null;

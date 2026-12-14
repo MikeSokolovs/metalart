@@ -83,6 +83,7 @@ export default function MyOrdersPage() {
                       <dd>
                         {o.orientation === 'PORTRAIT' ? t.portrait : t.landscape},{' '}
                         {o.orientation === 'PORTRAIT' ? '30 × 40' : '40 × 30'} cm
+                        {o.led && <small>{t.ledOn}</small>}
                       </dd>
                     </div>
                     <div>

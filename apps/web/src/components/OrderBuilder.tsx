@@ -47,6 +47,7 @@ export function OrderBuilder() {
   const [rejection, setRejection] = useState<Rejection | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const [orientation, setOrientation] = useState<Orientation>('PORTRAIT');
+  const [led, setLed] = useState(false);
   const [view, setView] = useState<View>(CENTER);
 
   const [country, setCountry] = useState('LV');
@@ -79,7 +80,9 @@ export function OrderBuilder() {
   const shippingCents = isLocker
     ? pricing.shipping[country as 'LV' | 'LT' | 'EE']
     : pricing.shipping.OTHER;
-  const totalCents = pricing.printCents + shippingCents;
+  const ledPrintCents = pricing.ledPrintCents ?? 7500;
+  const printCents = led ? ledPrintCents : pricing.printCents;
+  const totalCents = printCents + shippingCents;
 
   const countries = useMemo(
     () =>
@@ -155,6 +158,7 @@ export function OrderBuilder() {
         phone,
         locale,
         orientation,
+        led,
         crop,
         country,
         ...(isLocker ? { lockerName: locker } : { city, street, postcode }),
@@ -424,10 +428,32 @@ export function OrderBuilder() {
             </label>
           </div>
 
+          <div className="ledBlock">
+            <span className="ledLabel">{t.ledLabel}</span>
+            <div className="formatRow" role="group" aria-label={t.ledLabel}>
+              {([false, true] as const).map((on) => (
+                <button
+                  key={String(on)}
+                  type="button"
+                  className={`format ${led === on ? 'active' : ''}`}
+                  aria-pressed={led === on}
+                  onClick={() => setLed(on)}
+                >
+                  <span className={`shape p ${on ? 'glow' : ''}`} aria-hidden />
+                  {on ? t.ledOn : t.ledOff}
+                  <small>
+                    {money(on ? ledPrintCents : pricing.printCents)}
+                    {on ? ` · ${t.ledOnNote}` : ''}
+                  </small>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="summary">
             <div>
-              <span>{t.sumPrint}</span>
-              <span>{money(pricing.printCents)}</span>
+              <span>{led ? t.sumPrintLed : t.sumPrint}</span>
+              <span>{money(printCents)}</span>
             </div>
             <div>
               <span>{t.sumShipping}</span>

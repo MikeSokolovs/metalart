@@ -121,6 +121,8 @@ export default function OrderPage() {
           <dl className="props">
             <dt>Формат</dt>
             <dd>{order.orientation === 'PORTRAIT' ? '30 × 40 см, вертикально' : '40 × 30 см, горизонтально'}</dd>
+            <dt>LED-подсветка</dt>
+            <dd>{order.led ? <b>Да, на батарейках</b> : 'Нет'}</dd>
             <dt>Файл</dt>
             <dd>
               {order.photoOriginalName} · {mb} МБ · {order.photoWidth} × {order.photoHeight} px
