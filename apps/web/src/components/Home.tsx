@@ -280,7 +280,6 @@ export function Home() {
             </Reveal>
             <Reveal className="tile tilePhoto tileB zoomImg" delay={80}>
               <Pic name="real-back" alt={t.feat2} w={1600} h={1600} sizes="(max-width: 900px) 92vw, 30vw" />
-              <span className="realTag">{t.realPhoto}</span>
               <div className="tileCap">
                 <h3>{t.feat2}</h3>
                 <p>{t.feat2Text}</p>
@@ -299,7 +298,6 @@ export function Home() {
             </Reveal>
             <Reveal className="tile tilePhoto tileD zoomImg" delay={160}>
               <Pic name="real-edge" alt={t.feat5} w={1600} h={1600} sizes="(max-width: 900px) 46vw, 24vw" />
-              <span className="realTag">{t.realPhoto}</span>
               <div className="tileCap">
                 <h3>{t.feat5}</h3>
                 <p>{t.feat5Text}</p>
@@ -326,27 +324,21 @@ export function Home() {
           <div className="gallery">
             <Reveal as="figure" className="shot shotTall zoomImg">
               <Pic name="home-couple" alt={t.cap1} w={1122} h={1402} sizes="(max-width: 900px) 82vw, 30vw" />
-              <figcaption>{t.cap1}</figcaption>
             </Reveal>
             <Reveal as="figure" className="shot shotLand zoomImg" delay={60}>
               <Pic name="home-wedding" alt={t.cap2} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
-              <figcaption>{t.cap2}</figcaption>
             </Reveal>
             <Reveal as="figure" className="shot shotLand zoomImg" delay={120}>
               <Pic name="home-lake" alt={t.cap3} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
-              <figcaption>{t.cap3}</figcaption>
             </Reveal>
             <Reveal as="figure" className="shot shotTall shotLast zoomImg" delay={180}>
               <Pic name="home-scale" alt={t.cap6} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 30vw" />
-              <figcaption>{t.cap6}</figcaption>
             </Reveal>
             <Reveal as="figure" className="shot shotLand zoomImg" delay={90}>
               <Pic name="home-car" alt={t.cap4} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
-              <figcaption>{t.cap4}</figcaption>
             </Reveal>
             <Reveal as="figure" className="shot shotLand zoomImg" delay={150}>
               <Pic name="home-beach" alt={t.cap5} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
-              <figcaption>{t.cap5}</figcaption>
             </Reveal>
           </div>
           <p className="galleryNote">{t.galleryNote}</p>
@@ -363,19 +355,15 @@ export function Home() {
           <div className="gallery works">
             <Reveal as="figure" className="shot zoomImg">
               <Pic name="work-portrait" alt={t.work1} w={840} h={1160} sizes="(max-width: 900px) 82vw, 24vw" />
-              <figcaption>{t.work1}</figcaption>
             </Reveal>
             <Reveal as="figure" className="shot zoomImg" delay={70}>
               <Pic name="work-vinyl" alt={t.work2} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
-              <figcaption>{t.work2}</figcaption>
             </Reveal>
             <Reveal as="figure" className="shot zoomImg" delay={140}>
               <Pic name="work-lineup" alt={t.work3} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
-              <figcaption>{t.work3}</figcaption>
             </Reveal>
             <Reveal as="figure" className="shot zoomImg" delay={210}>
               <Pic name="work-back" alt={t.work4} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
-              <figcaption>{t.work4}</figcaption>
             </Reveal>
           </div>
         </div>
