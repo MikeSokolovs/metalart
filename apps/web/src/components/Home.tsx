@@ -307,8 +307,18 @@ export function Home() {
               <span className="tileIcon">
                 <Icon d={ICONS.box} />
               </span>
-              <h3>{t.feat4}</h3>
-              <p>{t.feat4Text}</p>
+              <div className="shipLead">
+                <h3>{t.feat4}</h3>
+                <p>{t.feat4Text}</p>
+              </div>
+              <dl className="shipFacts">
+                {t.shipFacts.map(([value, label]) => (
+                  <div key={value}>
+                    <dt>{value}</dt>
+                    <dd>{label}</dd>
+                  </div>
+                ))}
+              </dl>
             </Reveal>
           </div>
         </div>

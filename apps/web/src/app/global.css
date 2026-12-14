@@ -892,24 +892,68 @@ main {
 }
 .tileE {
   grid-column: 1 / -1;
-  flex-direction: row;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.5fr);
   align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+  gap: 22px 28px;
+  padding: 34px 40px;
   background: var(--ink);
+}
+.tileE::after {
+  content: '';
+  position: absolute;
+  right: -120px;
+  top: -160px;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 86, 47, 0.42), transparent 65%);
+  pointer-events: none;
+}
+.tileE > * {
+  position: relative;
+  z-index: 1;
 }
 .tileE h3 {
   color: #fff;
-  margin: 0;
+  margin: 0 0 6px;
+  font-size: clamp(22px, 2vw, 28px);
 }
 .tileE p {
   margin: 0;
+  max-width: 34ch;
   color: rgba(255, 255, 255, 0.7);
 }
 .tileE .tileIcon {
   margin: 0;
+  width: 56px;
+  height: 56px;
   background: rgba(255, 255, 255, 0.1);
   color: #ffb26b;
+}
+.shipFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.shipFacts > div {
+  padding: 4px 0 4px 26px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+.shipFacts dt {
+  font-family: var(--font-display);
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.shipFacts dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.62);
 }
 .formatsDemo {
   position: absolute;
@@ -2300,6 +2344,12 @@ input[type='range']::-moz-range-thumb {
     grid-column: 1 / -1;
     grid-row: auto;
   }
+  .tileE {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .shipFacts {
+    grid-column: 1 / -1;
+  }
   .tileC,
   .tileD {
     grid-column: span 1;
@@ -2427,9 +2477,27 @@ input[type='range']::-moz-range-thumb {
     height: 130px;
   }
   .tileE {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 26px 22px;
+    gap: 18px 16px;
+  }
+  .shipFacts {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .shipFacts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 0;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .shipFacts dd {
+    margin: 0;
+    text-align: right;
   }
 }
 
