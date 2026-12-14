@@ -72,8 +72,8 @@ export default function SettingsPage() {
       </div>
       <section className="card narrow">
         <p className="muted">
-          Цены в евро. Изменения сразу видны на сайте и применяются к новым заказам — уже
-          оформленные заказы не меняются.
+          Цены в евро. Изменения сразу видны на сайте и применяются к новым заказам.
+          Оформленные заказы не меняются.
         </p>
         {values &&
           FIELDS.map(([key, label]) => (

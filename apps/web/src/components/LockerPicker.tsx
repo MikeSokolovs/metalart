@@ -86,7 +86,7 @@ export function LockerPicker({
           {matches.length === 0 && <li className="lockerEmpty">{t.lockerNone}</li>}
           {matches.map((l) => (
             <li key={`${l.zip}-${l.name}`}>
-              <button type="button" onClick={() => onChange(`${l.name} — ${l.address}`)}>
+              <button type="button" onClick={() => onChange(`${l.name}, ${l.address}`)}>
                 <b>{l.name}</b>
                 <small>{l.address}</small>
               </button>

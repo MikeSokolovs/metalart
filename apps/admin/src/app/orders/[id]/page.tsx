@@ -115,7 +115,7 @@ export default function OrderPage() {
           {order.lowResolution && (
             <p className="notice">
               Низкое разрешение: в кадре {px.width} × {px.height} px (≈ {dpi} dpi). Печать может
-              выйти мягкой — стоит предупредить клиента.
+              выйти мягкой. Предупредите клиента.
             </p>
           )}
           <dl className="props">
