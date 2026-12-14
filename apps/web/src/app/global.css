@@ -941,6 +941,31 @@ main {
   transform: rotate(6deg) translateY(-2px);
 }
 
+.tileD.tilePhoto {
+  min-height: 0;
+}
+.tileD.tilePhoto img {
+  object-position: center 15%;
+}
+.tileD .tileCap p {
+  font-size: 14px;
+}
+.realTag {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  pointer-events: none;
+}
+
 /* ── Gallery ────────────────────────────────────────────────────────── */
 .gallery {
   display: grid;

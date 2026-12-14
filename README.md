@@ -10,9 +10,9 @@ Photo prints on aluminium (30 × 40 cm): storefront, admin panel and API in one 
 
 ## How it works
 
-- A customer uploads a photo (JPG/PNG/WebP, **at least 2 MB**), positions it in a 3:4 or 4:3 frame,
+- A customer uploads a photo (JPG/PNG/WebP, **at least 1 MB**), positions it in a 3:4 or 4:3 frame,
   chooses delivery (Omniva parcel locker in LV/LT/EE, courier elsewhere in Europe) and leaves contacts.
-  Files under 2 MB are rejected in the browser and again on the server, with a plain-language
+  Files under 1 MB are rejected in the browser and again on the server, with a plain-language
   explanation of why they would print blurry.
 - The API stores the original, the crop rectangle and a preview. The admin panel shows every order,
   lets you download the original or a print-ready crop, and change status, payment state,

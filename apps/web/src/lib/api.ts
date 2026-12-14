@@ -82,7 +82,7 @@ export const DEFAULT_CONFIG: PublicConfig = {
   googleClientId: '',
   devLogin: false,
   pricing: { printCents: 4500, shipping: { LV: 500, LT: 800, EE: 800, OTHER: 1000 } },
-  minPhotoBytes: 2 * 1024 * 1024,
+  minPhotoBytes: 1 * 1024 * 1024,
   maxPhotoBytes: 40 * 1024 * 1024,
   recommendedShortSide: 2000,
   recommendedLongSide: 3000,

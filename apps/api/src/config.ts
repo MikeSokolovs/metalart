@@ -27,7 +27,7 @@ export const config = {
   devLogin: !isProd && process.env.DEV_LOGIN === 'true',
 
   /** Photos smaller than this are rejected: too little detail for a 30x40 cm print. */
-  minPhotoBytes: 2 * 1024 * 1024,
+  minPhotoBytes: 1 * 1024 * 1024,
   maxPhotoBytes: 40 * 1024 * 1024,
   /** Recommended pixels on the short / long side of the printed area. */
   recommendedShortSide: 2000,

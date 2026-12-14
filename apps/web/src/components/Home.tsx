@@ -17,7 +17,8 @@ const FULL: Record<string, [number, number]> = {
   'room-family': [1856, 2304],
   'shelf-pet': [2048, 2048],
   detail: [2048, 2048],
-  back: [2048, 2048],
+  'real-back': [2000, 2000],
+  'real-edge': [2000, 2000],
   unboxing: [2528, 1696],
 };
 
@@ -271,7 +272,8 @@ export function Home() {
               </div>
             </Reveal>
             <Reveal className="tile tilePhoto tileB zoomImg" delay={80}>
-              <Pic name="back" alt="" w={1600} h={1600} sizes="(max-width: 900px) 92vw, 30vw" />
+              <Pic name="real-back" alt={t.feat2} w={1600} h={1600} sizes="(max-width: 900px) 92vw, 30vw" />
+              <span className="realTag">{t.realPhoto}</span>
               <div className="tileCap">
                 <h3>{t.feat2}</h3>
                 <p>{t.feat2Text}</p>
@@ -288,12 +290,13 @@ export function Home() {
                 <i />
               </div>
             </Reveal>
-            <Reveal className="tile tileD" delay={160}>
-              <span className="tileIcon">
-                <Icon d={ICONS.thin} />
-              </span>
-              <h3>{t.feat5}</h3>
-              <p>{t.feat5Text}</p>
+            <Reveal className="tile tilePhoto tileD zoomImg" delay={160}>
+              <Pic name="real-edge" alt={t.feat5} w={1600} h={1600} sizes="(max-width: 900px) 46vw, 24vw" />
+              <span className="realTag">{t.realPhoto}</span>
+              <div className="tileCap">
+                <h3>{t.feat5}</h3>
+                <p>{t.feat5Text}</p>
+              </div>
             </Reveal>
             <Reveal className="tile tileE" delay={200}>
               <span className="tileIcon">

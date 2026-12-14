@@ -116,7 +116,7 @@ export class OrdersService {
     if (file.size < config.minPhotoBytes) {
       throw fail(
         'PHOTO_TOO_SMALL',
-        'The photo file is smaller than 2 MB, so it would print blurry',
+        'The photo file is smaller than 1 MB, so it would print blurry',
       );
     }
 
