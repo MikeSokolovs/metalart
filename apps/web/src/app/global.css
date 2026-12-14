@@ -548,7 +548,7 @@ main {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 8px 18px;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -560,9 +560,7 @@ main {
   color: var(--ink);
 }
 .origin i {
-  width: 28px;
-  height: 1px;
-  background: var(--line-strong);
+  display: none;
 }
 .flagLV {
   flex: none;
