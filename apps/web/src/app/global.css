@@ -1013,25 +1013,30 @@ main {
 /* ── Gallery ────────────────────────────────────────────────────────── */
 .gallery {
   display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr 1.15fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
+  aspect-ratio: 10 / 7.3;
 }
-.shotTall {
-  grid-row: span 2;
+.galCol {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+.galCol .shot {
+  flex: 1.333 1 0;
+  min-height: 0;
   aspect-ratio: auto;
 }
-.shotLast {
-  grid-column: 4;
-  grid-row: 1 / span 2;
+.galCol .shotLand {
+  flex-grow: 0.8;
+}
+.shot {
+  break-inside: avoid;
+  margin-bottom: 16px;
 }
 .shotLand {
   aspect-ratio: 5 / 4;
-}
-.works {
-  grid-template-columns: repeat(4, 1fr);
-}
-.sectionFlush {
-  padding-top: 0;
 }
 .shot {
   position: relative;
@@ -2367,6 +2372,7 @@ input[type='range']::-moz-range-thumb {
   }
   /* Gallery becomes a swipeable strip. */
   .gallery {
+    aspect-ratio: auto;
     display: flex;
     gap: 12px;
     margin-inline: -16px;
@@ -2378,13 +2384,16 @@ input[type='range']::-moz-range-thumb {
   .gallery::-webkit-scrollbar {
     display: none;
   }
-  .shot {
+  .galCol {
+    display: contents;
+  }
+  .galCol .shot {
     flex: 0 0 78%;
     aspect-ratio: 3 / 4;
     scroll-snap-align: center;
   }
-  .shotLand {
-    flex-basis: 86%;
+  .galCol .shotLand {
+    flex: 0 0 86%;
     aspect-ratio: 5 / 4;
     align-self: center;
   }

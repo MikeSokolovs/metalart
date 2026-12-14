@@ -332,49 +332,44 @@ export function Home() {
             <p className="sectionSub">{t.gallerySub}</p>
           </Reveal>
           <div className="gallery">
-            <Reveal as="figure" className="shot shotTall zoomImg">
-              <Pic name="home-couple" alt={t.cap1} w={1122} h={1402} sizes="(max-width: 900px) 82vw, 30vw" />
-            </Reveal>
-            <Reveal as="figure" className="shot shotLand zoomImg" delay={60}>
-              <Pic name="home-wedding" alt={t.cap2} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
-            </Reveal>
-            <Reveal as="figure" className="shot shotLand zoomImg" delay={120}>
-              <Pic name="home-lake" alt={t.cap3} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
-            </Reveal>
-            <Reveal as="figure" className="shot shotTall shotLast zoomImg" delay={180}>
-              <Pic name="home-scale" alt={t.cap6} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 30vw" />
-            </Reveal>
-            <Reveal as="figure" className="shot shotLand zoomImg" delay={90}>
-              <Pic name="home-car" alt={t.cap4} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
-            </Reveal>
-            <Reveal as="figure" className="shot shotLand zoomImg" delay={150}>
-              <Pic name="home-beach" alt={t.cap5} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
-            </Reveal>
-          </div>
-          <p className="galleryNote">{t.galleryNote}</p>
-        </div>
-      </section>
-
-      {/* ── Our work ─────────────────────────────────────────────────── */}
-      <section id="works" className="section sectionFlush">
-        <div className="wrap">
-          <Reveal className="sectionHead">
-            <h2 className="sectionTitle">{t.worksTitle}</h2>
-            <p className="sectionSub">{t.worksSub}</p>
-          </Reveal>
-          <div className="gallery works">
-            <Reveal as="figure" className="shot zoomImg">
-              <Pic name="work-portrait" alt={t.work1} w={840} h={1160} sizes="(max-width: 900px) 82vw, 24vw" />
-            </Reveal>
-            <Reveal as="figure" className="shot zoomImg" delay={70}>
-              <Pic name="work-vinyl" alt={t.work2} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
-            </Reveal>
-            <Reveal as="figure" className="shot zoomImg" delay={140}>
-              <Pic name="work-lineup" alt={t.work3} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
-            </Reveal>
-            <Reveal as="figure" className="shot zoomImg" delay={210}>
-              <Pic name="work-back" alt={t.work4} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
-            </Reveal>
+            <div className="galCol">
+              <Reveal as="figure" className="shot zoomImg" delay={0}>
+                <Pic name="home-couple" alt={t.cap1} w={1122} h={1402} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+              <Reveal as="figure" className="shot zoomImg" delay={0}>
+                <Pic name="work-vinyl" alt={t.work2} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+            </div>
+            <div className="galCol">
+              <Reveal as="figure" className="shot zoomImg" delay={70}>
+                <Pic name="work-portrait" alt={t.work1} w={840} h={1160} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+              <Reveal as="figure" className="shot shotLand zoomImg" delay={70}>
+                <Pic name="home-wedding" alt={t.cap2} w={700} h={560} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+              <Reveal as="figure" className="shot shotLand zoomImg" delay={70}>
+                <Pic name="home-car" alt={t.cap4} w={700} h={560} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+            </div>
+            <div className="galCol">
+              <Reveal as="figure" className="shot shotLand zoomImg" delay={140}>
+                <Pic name="home-lake" alt={t.cap3} w={700} h={560} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+              <Reveal as="figure" className="shot zoomImg" delay={140}>
+                <Pic name="work-lineup" alt={t.work3} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+              <Reveal as="figure" className="shot shotLand zoomImg" delay={140}>
+                <Pic name="home-beach" alt={t.cap5} w={700} h={560} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+            </div>
+            <div className="galCol">
+              <Reveal as="figure" className="shot zoomImg" delay={210}>
+                <Pic name="home-scale" alt={t.cap6} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+              <Reveal as="figure" className="shot zoomImg" delay={210}>
+                <Pic name="work-back" alt={t.work4} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
+              </Reveal>
+            </div>
           </div>
         </div>
       </section>
