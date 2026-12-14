@@ -969,8 +969,25 @@ main {
 /* ── Gallery ────────────────────────────────────────────────────────── */
 .gallery {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 1.15fr 1fr 1fr 1.15fr;
   gap: 16px;
+}
+.shotTall {
+  grid-row: span 2;
+  aspect-ratio: auto;
+}
+.shotLast {
+  grid-column: 4;
+  grid-row: 1 / span 2;
+}
+.shotLand {
+  aspect-ratio: 5 / 4;
+}
+.works {
+  grid-template-columns: repeat(4, 1fr);
+}
+.sectionFlush {
+  padding-top: 0;
 }
 .shot {
   position: relative;
@@ -2311,11 +2328,15 @@ input[type='range']::-moz-range-thumb {
   .gallery::-webkit-scrollbar {
     display: none;
   }
-  .shot,
-  .shotWide {
-    flex: 0 0 82%;
-    aspect-ratio: 4 / 5;
+  .shot {
+    flex: 0 0 78%;
+    aspect-ratio: 3 / 4;
     scroll-snap-align: center;
+  }
+  .shotLand {
+    flex-basis: 86%;
+    aspect-ratio: 5 / 4;
+    align-self: center;
   }
   .orderCard {
     margin-inline: -6px;

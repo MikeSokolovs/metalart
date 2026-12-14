@@ -13,9 +13,16 @@ import { Reveal } from './Reveal';
 /** Pixel size of the full-resolution files opened in the zoom viewer. */
 const FULL: Record<string, [number, number]> = {
   hero: [1856, 2304],
-  'room-sofa': [2528, 1696],
-  'room-family': [1856, 2304],
-  'shelf-pet': [2048, 2048],
+  'home-couple': [1122, 1402],
+  'home-wedding': [700, 560],
+  'home-lake': [700, 560],
+  'home-car': [700, 560],
+  'home-beach': [700, 560],
+  'home-scale': [1086, 1448],
+  'work-portrait': [840, 1160],
+  'work-vinyl': [1086, 1448],
+  'work-lineup': [1086, 1448],
+  'work-back': [1086, 1448],
   detail: [2048, 2048],
   'real-back': [2000, 2000],
   'real-edge': [2000, 2000],
@@ -317,20 +324,60 @@ export function Home() {
             <p className="sectionSub">{t.gallerySub}</p>
           </Reveal>
           <div className="gallery">
-            <Reveal as="figure" className="shot shotWide zoomImg">
-              <Pic name="room-sofa" alt={t.cap1} w={1600} h={1073} sizes="(max-width: 900px) 86vw, 56vw" />
+            <Reveal as="figure" className="shot shotTall zoomImg">
+              <Pic name="home-couple" alt={t.cap1} w={1122} h={1402} sizes="(max-width: 900px) 82vw, 30vw" />
               <figcaption>{t.cap1}</figcaption>
             </Reveal>
-            <Reveal as="figure" className="shot zoomImg" delay={90}>
-              <Pic name="room-family" alt={t.cap2} w={1600} h={1986} sizes="(max-width: 900px) 70vw, 28vw" />
+            <Reveal as="figure" className="shot shotLand zoomImg" delay={60}>
+              <Pic name="home-wedding" alt={t.cap2} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
               <figcaption>{t.cap2}</figcaption>
             </Reveal>
-            <Reveal as="figure" className="shot zoomImg" delay={180}>
-              <Pic name="shelf-pet" alt={t.cap3} w={1600} h={1600} sizes="(max-width: 900px) 70vw, 28vw" />
+            <Reveal as="figure" className="shot shotLand zoomImg" delay={120}>
+              <Pic name="home-lake" alt={t.cap3} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
               <figcaption>{t.cap3}</figcaption>
+            </Reveal>
+            <Reveal as="figure" className="shot shotTall shotLast zoomImg" delay={180}>
+              <Pic name="home-scale" alt={t.cap6} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 30vw" />
+              <figcaption>{t.cap6}</figcaption>
+            </Reveal>
+            <Reveal as="figure" className="shot shotLand zoomImg" delay={90}>
+              <Pic name="home-car" alt={t.cap4} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
+              <figcaption>{t.cap4}</figcaption>
+            </Reveal>
+            <Reveal as="figure" className="shot shotLand zoomImg" delay={150}>
+              <Pic name="home-beach" alt={t.cap5} w={700} h={560} sizes="(max-width: 900px) 82vw, 22vw" />
+              <figcaption>{t.cap5}</figcaption>
             </Reveal>
           </div>
           <p className="galleryNote">{t.galleryNote}</p>
+        </div>
+      </section>
+
+      {/* ── Our work ─────────────────────────────────────────────────── */}
+      <section id="works" className="section sectionFlush">
+        <div className="wrap">
+          <Reveal className="sectionHead">
+            <h2 className="sectionTitle">{t.worksTitle}</h2>
+            <p className="sectionSub">{t.worksSub}</p>
+          </Reveal>
+          <div className="gallery works">
+            <Reveal as="figure" className="shot zoomImg">
+              <Pic name="work-portrait" alt={t.work1} w={840} h={1160} sizes="(max-width: 900px) 82vw, 24vw" />
+              <figcaption>{t.work1}</figcaption>
+            </Reveal>
+            <Reveal as="figure" className="shot zoomImg" delay={70}>
+              <Pic name="work-vinyl" alt={t.work2} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
+              <figcaption>{t.work2}</figcaption>
+            </Reveal>
+            <Reveal as="figure" className="shot zoomImg" delay={140}>
+              <Pic name="work-lineup" alt={t.work3} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
+              <figcaption>{t.work3}</figcaption>
+            </Reveal>
+            <Reveal as="figure" className="shot zoomImg" delay={210}>
+              <Pic name="work-back" alt={t.work4} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
+              <figcaption>{t.work4}</figcaption>
+            </Reveal>
+          </div>
         </div>
       </section>
 
