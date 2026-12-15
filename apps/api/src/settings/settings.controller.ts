@@ -17,7 +17,10 @@ export class SettingsController {
   /** Everything the storefront needs to render prices and the Google button. */
   @Get('config')
   async publicConfig() {
+    const { name, regNo, address, vatNo } = await this.settings.getSeller();
     return {
+      // Shown on the site as the seller's legal details; the bank account is not public.
+      seller: { name, regNo, address, vatNo },
       googleClientId: config.googleClientId,
       devLogin: config.devLogin,
       pricing: await this.settings.getPricing(),

@@ -11,6 +11,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages },
     })),
     ...LOCALES.map((locale) => ({
+      url: `${SITE_URL}/${locale}/terms`,
+      changeFrequency: 'yearly' as const,
+      priority: 0.2,
+    })),
+    ...LOCALES.map((locale) => ({
       url: `${SITE_URL}/${locale}/privacy`,
       changeFrequency: 'yearly' as const,
       priority: 0.2,

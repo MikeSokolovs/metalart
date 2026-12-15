@@ -2647,3 +2647,14 @@ input[type='range']::-moz-range-thumb {
 .invoiceLink:hover {
   color: var(--ink);
 }
+
+/* Seller details */
+.sellerInline {
+  display: block;
+  margin-top: 6px;
+}
+.legal .sellerList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}

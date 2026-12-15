@@ -69,7 +69,15 @@ export interface Pricing {
   shipping: { LV: number; LT: number; EE: number; OTHER: number };
 }
 
+export interface Seller {
+  name: string;
+  regNo: string;
+  address: string;
+  vatNo: string;
+}
+
 export interface PublicConfig {
+  seller?: Seller;
   googleClientId: string;
   devLogin: boolean;
   pricing: Pricing;

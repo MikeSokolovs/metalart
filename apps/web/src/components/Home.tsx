@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { ContactForm } from './ContactForm';
+import { SellerInfo } from './SellerInfo';
 import { Logo } from './Logo';
 import { OrderBuilder } from './OrderBuilder';
 import { Reveal } from './Reveal';
@@ -492,10 +493,12 @@ export function Home() {
             <Link href={href('#delivery')}>{t.navDelivery}</Link>
             <Link href={href('#faq')}>{t.navFaq}</Link>
             <Link href={href('#contact')}>{t.navContact}</Link>
+            <Link href={href('/terms')}>{t.navTerms}</Link>
             <Link href={href('/privacy')}>{t.navPrivacy}</Link>
           </nav>
           <span className="copy">
             © {new Date().getFullYear()} MetālaBilde · {t.footerMade}
+            <SellerInfo inline />
           </span>
         </div>
       </footer>
