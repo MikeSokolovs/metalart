@@ -103,10 +103,10 @@ const ru = {
   sumPrint: 'Картина 30 × 40 см',
   sumShipping: 'Доставка',
   sumTotal: 'Итого',
-  submit: 'Оформить заказ',
+  submit: 'Оформить и оплатить',
   submitting: 'Идёт отправка фото…',
   payNote:
-    'Онлайн-оплата пока недоступна. После заказа счёт приходит на email. Изготовление начинается после оплаты.',
+    'Оплата картой на защищённой странице Stripe. Изготовление начинается после оплаты.',
   consent: 'Оформление заказа означает согласие на обработку данных для его выполнения.',
 
   errPhoto: 'Сначала загрузите фото.',
@@ -118,8 +118,12 @@ const ru = {
   errRate: 'Слишком много заказов подряд. Повторите позже.',
   errGeneric: 'Ошибка. Повторите попытку.',
 
-  doneTitle: 'Заказ принят',
-  doneText: 'Фото будет проверено. Счёт придёт на',
+  doneTitle: 'Заказ ждёт оплаты',
+  doneText: 'Заказ сохранён. Изготовление начинается после оплаты.',
+  paidTitle: 'Заказ оплачен',
+  paidText: 'Оплата получена. Фото будет проверено, затем начнётся изготовление.',
+  payNow: 'Оплатить',
+  errPay: 'Оплата недоступна. Повторите попытку.',
   doneNumber: 'Номер заказа',
   doneAgain: 'Оформить ещё один заказ',
 
@@ -139,7 +143,7 @@ const ru = {
   faq3q: 'Какой размер картины?',
   faq3a: '30 × 40 см (вертикально) или 40 × 30 см (горизонтально). Крепление установлено на обратной стороне.',
   faq4q: 'Как оплатить?',
-  faq4a: 'После заказа счёт приходит на email. Оплата картой онлайн пока недоступна.',
+  faq4a: 'Картой онлайн на защищённой странице Stripe. Изготовление начинается после оплаты.',
   faq5q: 'Картина боится влаги и солнца?',
   faq5a: 'Нет. Изображение запечено в покрытии алюминия: не выцветает, не боится влаги, протирается влажной тканью.',
 
@@ -265,10 +269,10 @@ const lv: Base = {
   sumPrint: 'Glezna 30 × 40 cm',
   sumShipping: 'Piegāde',
   sumTotal: 'Kopā',
-  submit: 'Noformēt pasūtījumu',
+  submit: 'Noformēt un apmaksāt',
   submitting: 'Notiek foto nosūtīšana…',
   payNote:
-    'Tiešsaistes apmaksa pagaidām nav pieejama. Pēc pasūtījuma rēķins tiek nosūtīts uz e-pastu. Izgatavošana sākas pēc apmaksas.',
+    'Apmaksa ar karti drošā Stripe lapā. Izgatavošana sākas pēc apmaksas.',
   consent: 'Pasūtījuma noformēšana nozīmē piekrišanu datu apstrādei tā izpildei.',
 
   errPhoto: 'Vispirms augšupielādējiet foto.',
@@ -280,8 +284,12 @@ const lv: Base = {
   errRate: 'Pārāk daudz pasūtījumu pēc kārtas. Atkārtojiet vēlāk.',
   errGeneric: 'Kļūda. Atkārtojiet mēģinājumu.',
 
-  doneTitle: 'Pasūtījums pieņemts',
-  doneText: 'Foto tiks pārbaudīts. Rēķins tiks nosūtīts uz',
+  doneTitle: 'Pasūtījums gaida apmaksu',
+  doneText: 'Pasūtījums ir saglabāts. Izgatavošana sākas pēc apmaksas.',
+  paidTitle: 'Pasūtījums apmaksāts',
+  paidText: 'Maksājums saņemts. Foto tiks pārbaudīts, pēc tam sāksies izgatavošana.',
+  payNow: 'Apmaksāt',
+  errPay: 'Apmaksa nav pieejama. Atkārtojiet mēģinājumu.',
   doneNumber: 'Pasūtījuma numurs',
   doneAgain: 'Noformēt vēl vienu pasūtījumu',
 
@@ -301,7 +309,7 @@ const lv: Base = {
   faq3q: 'Kāds ir gleznas izmērs?',
   faq3a: '30 × 40 cm (vertikāli) vai 40 × 30 cm (horizontāli). Stiprinājums ir uzstādīts aizmugurē.',
   faq4q: 'Kā samaksāt?',
-  faq4a: 'Pēc pasūtījuma rēķins tiek nosūtīts uz e-pastu. Tiešsaistes apmaksa ar karti pagaidām nav pieejama.',
+  faq4a: 'Ar karti tiešsaistē drošā Stripe lapā. Izgatavošana sākas pēc apmaksas.',
   faq5q: 'Vai glezna baidās no mitruma un saules?',
   faq5a: 'Nē. Attēls ir iecepts alumīnija pārklājumā: neizbalē, nebaidās no mitruma, to var noslaucīt ar mitru drānu.',
 
@@ -425,10 +433,10 @@ const en: Base = {
   sumPrint: '30 × 40 cm print',
   sumShipping: 'Delivery',
   sumTotal: 'Total',
-  submit: 'Place order',
+  submit: 'Place order and pay',
   submitting: 'Uploading photo…',
   payNote:
-    'Online payment is not yet available. After the order, an invoice is sent by email. Production starts after payment.',
+    'Card payment on a secure Stripe page. Production starts after payment.',
   consent: 'Placing the order confirms consent to data processing for its fulfilment.',
 
   errPhoto: 'Upload a photo first.',
@@ -440,8 +448,12 @@ const en: Base = {
   errRate: 'Too many orders in a row. Retry later.',
   errGeneric: 'Error. Retry.',
 
-  doneTitle: 'Order received',
-  doneText: 'The photo will be checked. The invoice will be sent to',
+  doneTitle: 'Order awaits payment',
+  doneText: 'The order is saved. Production starts after payment.',
+  paidTitle: 'Order paid',
+  paidText: 'Payment received. The photo will be checked, then production starts.',
+  payNow: 'Pay',
+  errPay: 'Payment is unavailable. Retry.',
   doneNumber: 'Order number',
   doneAgain: 'Place another order',
 
@@ -461,7 +473,7 @@ const en: Base = {
   faq3q: 'What size is the print?',
   faq3a: '30 × 40 cm (portrait) or 40 × 30 cm (landscape). The mount is fitted on the back.',
   faq4q: 'How do I pay?',
-  faq4a: 'After the order, an invoice is sent by email. Online card payment is not yet available.',
+  faq4a: 'By card online on a secure Stripe page. Production starts after payment.',
   faq5q: 'Is the print afraid of moisture and sunlight?',
   faq5a: 'No. The image is baked into the aluminium coating: it does not fade, resists moisture and can be wiped with a damp cloth.',
 

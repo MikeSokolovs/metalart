@@ -1636,6 +1636,14 @@ input[type='range']::-moz-range-thumb {
 .done .btn {
   margin-top: 24px;
 }
+.doneActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.orderSum .btn {
+  margin-top: 10px;
+}
 .doneCheck {
   width: 56px;
   height: 56px;

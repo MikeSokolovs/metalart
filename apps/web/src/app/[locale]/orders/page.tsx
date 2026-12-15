@@ -22,6 +22,18 @@ export default function MyOrdersPage() {
       .catch(() => setOrders([]));
   }, [token]);
 
+  const [paying, setPaying] = useState('');
+  async function pay(id: string) {
+    setPaying(id);
+    try {
+      const { url } = await api<{ url: string }>(`/orders/${id}/checkout`, { method: 'POST' });
+      window.location.assign(url);
+    } catch {
+      setPaying('');
+      window.alert(t.errPay);
+    }
+  }
+
   const STEPS = ['NEW', 'IN_PRODUCTION', 'SHIPPED', 'COMPLETED'] as const;
 
   return (
@@ -114,6 +126,16 @@ export default function MyOrdersPage() {
                   <small>
                     {money(o.priceCents)} + {money(o.shippingCents)}
                   </small>
+                  {o.paymentStatus === 'UNPAID' && o.status !== 'CANCELLED' && (
+                    <button
+                      type="button"
+                      className="btn btnSmall"
+                      onClick={() => pay(o.id)}
+                      disabled={paying === o.id}
+                    >
+                      {t.payNow}
+                    </button>
+                  )}
                 </div>
               </li>
             );

@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
+  HttpCode,
   HttpException,
   HttpStatus,
   Param,
@@ -14,6 +16,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import type { RawBodyRequest } from '@nestjs/common';
 import type { Request } from 'express';
 import { join } from 'node:path';
 import type { SessionUser } from '../auth/auth.service';
@@ -71,6 +74,31 @@ export class OrdersController {
   @UseGuards(AuthGuard)
   mine(@CurrentUser() user: SessionUser) {
     return this.orders.listForUser(user.id);
+  }
+
+  /** Public by design: the id is an unguessable cuid from the customer's own order. */
+  @Get(':id/payment')
+  payment(@Param('id') id: string) {
+    return this.orders.paymentState(id);
+  }
+
+  @Post(':id/checkout')
+  checkout(@Param('id') id: string) {
+    return this.orders.checkoutFor(id);
+  }
+}
+
+@Controller('stripe')
+export class StripeController {
+  constructor(private readonly orders: OrdersService) {}
+
+  @Post('webhook')
+  @HttpCode(200)
+  webhook(
+    @Req() req: RawBodyRequest<Request>,
+    @Headers('stripe-signature') signature: string | undefined,
+  ) {
+    return this.orders.stripeWebhook(req.rawBody, signature);
   }
 }
 

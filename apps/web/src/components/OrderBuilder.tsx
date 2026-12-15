@@ -4,8 +4,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ApiError,
   COUNTRIES,
+  CreatedOrder,
   CustomerOrder,
   LOCKER_COUNTRIES,
+  api,
   upload,
 } from '../lib/api';
 import { useI18n } from '../lib/i18n';
@@ -62,7 +64,36 @@ export function OrderBuilder() {
 
   const [error, setError] = useState('');
   const [progress, setProgress] = useState<number | null>(null);
-  const [done, setDone] = useState<{ order: CustomerOrder; email: string } | null>(null);
+  const [done, setDone] = useState<CustomerOrder | null>(null);
+  const [paying, setPaying] = useState(false);
+
+  // Back from the Stripe page: show the order with its real payment state.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('paid') ?? params.get('unpaid');
+    if (!id) return;
+    api<CustomerOrder>(`/orders/${encodeURIComponent(id)}/payment`)
+      .then((order) => {
+        setDone(order);
+        window.history.replaceState(null, '', `${window.location.pathname}#order`);
+        topRef.current?.scrollIntoView({ block: 'start' });
+      })
+      .catch(() => undefined);
+  }, []);
+
+  async function pay(orderId: string) {
+    setError('');
+    setPaying(true);
+    try {
+      const { url } = await api<{ url: string }>(`/orders/${orderId}/checkout`, {
+        method: 'POST',
+      });
+      window.location.assign(url);
+    } catch {
+      setError(t.errPay);
+      setPaying(false);
+    }
+  }
 
   // Prefill contacts from the Google account, without overwriting typed text.
   useEffect(() => {
@@ -168,11 +199,17 @@ export function OrderBuilder() {
 
     setProgress(0);
     try {
-      const order = await upload<CustomerOrder>('/orders', form, {
+      const order = await upload<CreatedOrder>('/orders', form, {
         token,
         onProgress: setProgress,
       });
-      setDone({ order, email: email.trim() });
+      if (order.checkoutUrl) {
+        // Keep the button busy until the browser leaves for the payment page.
+        window.location.assign(order.checkoutUrl);
+        return;
+      }
+      setProgress(null);
+      setDone(order);
       setPhoto(null);
       topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
@@ -185,31 +222,46 @@ export function OrderBuilder() {
       else if (err.code === 'PHOTO_UNSUPPORTED') setError(t.badType);
       else if (err.status === 413) setError(t.tooBig);
       else setError(t.errGeneric);
-    } finally {
       setProgress(null);
     }
   }
 
   if (done) {
+    const paid = done.paymentStatus === 'PAID';
     return (
       <div className="orderCard done" ref={topRef}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="donePreview" src={done.order.previewUrl} alt="" />
+        <img className="donePreview" src={done.previewUrl} alt="" />
         <div>
-          <div className="doneCheck" aria-hidden>
-            ✓
-          </div>
-          <h3>{t.doneTitle}</h3>
-          <p>
-            {t.doneText} <b>{done.email}</b>.
-          </p>
+          {paid && (
+            <div className="doneCheck" aria-hidden>
+              ✓
+            </div>
+          )}
+          <h3>{paid ? t.paidTitle : t.doneTitle}</h3>
+          <p>{paid ? t.paidText : t.doneText}</p>
           <p className="doneNumber">
-            {t.doneNumber}: <b>{done.order.code}</b> · {t.sumTotal}:{' '}
-            <b>{money(done.order.totalCents)}</b>
+            {t.doneNumber}: <b>{done.code}</b> · {t.sumTotal}:{' '}
+            <b>{money(done.totalCents)}</b>
           </p>
-          <button type="button" className="btn btnGhost" onClick={() => setDone(null)}>
-            {t.doneAgain}
-          </button>
+          {error && <p className="formError">{error}</p>}
+          <div className="doneActions">
+            {done.paymentStatus === 'UNPAID' && done.status !== 'CANCELLED' && (
+              <button type="button" className="btn" onClick={() => pay(done.id)} disabled={paying}>
+                {t.payNow} {money(done.totalCents)}
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btnGhost"
+              onClick={() => {
+                setError('');
+                setDone(null);
+              }}
+            >
+              {t.doneAgain}
+            </button>
+          </div>
         </div>
       </div>
     );

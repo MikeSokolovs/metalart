@@ -10,7 +10,10 @@ sharp.cache(false);
 sharp.concurrency(1);
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    // Stripe signs the exact bytes of the webhook body.
+    rawBody: true,
+  });
   app.setGlobalPrefix('api');
   // Behind Railway's proxy: needed for the real client IP in the rate limiter.
   app.set('trust proxy', 1);

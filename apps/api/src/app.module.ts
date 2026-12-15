@@ -8,6 +8,7 @@ import { OmnivaController } from './omniva/omniva.controller';
 import {
   AdminOrdersController,
   OrdersController,
+  StripeController,
 } from './orders/orders.controller';
 import { OrdersService } from './orders/orders.service';
 import { PrismaService } from './prisma.service';
@@ -29,6 +30,7 @@ class HealthController {
     SettingsController,
     OrdersController,
     AdminOrdersController,
+    StripeController,
     FilesController,
     OmnivaController,
   ],

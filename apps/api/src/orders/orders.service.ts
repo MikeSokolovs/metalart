@@ -2,11 +2,14 @@ import {
   BadRequestException,
   HttpException,
   Injectable,
+  Logger,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { Order, OrderStatus, PaymentStatus, Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
+import Stripe from 'stripe';
 import { z } from 'zod';
 import type { SessionUser } from '../auth/auth.service';
 import { config } from '../config';
@@ -51,6 +54,25 @@ const updateOrderSchema = z
   })
   .partial();
 
+/** Line item names shown on the Stripe payment page. */
+const PAY_TEXT: Record<string, { print: string; led: string; shipping: string }> = {
+  lv: {
+    print: 'Foto uz metāla 30 × 40 cm',
+    led: 'Foto uz metāla 30 × 40 cm ar LED apgaismojumu',
+    shipping: 'Piegāde',
+  },
+  ru: {
+    print: 'Фото на металле 30 × 40 см',
+    led: 'Фото на металле 30 × 40 см с LED-подсветкой',
+    shipping: 'Доставка',
+  },
+  en: {
+    print: 'Photo on metal 30 × 40 cm',
+    led: 'Photo on metal 30 × 40 cm with LED backlight',
+    shipping: 'Delivery',
+  },
+};
+
 const FORMATS: Record<string, string> = {
   jpeg: 'image/jpeg',
   png: 'image/png',
@@ -64,6 +86,11 @@ const fail = (code: string, message: string) =>
 
 @Injectable()
 export class OrdersService {
+  private readonly log = new Logger('Orders');
+  private readonly stripe = config.stripeSecretKey
+    ? new Stripe(config.stripeSecretKey)
+    : null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
@@ -172,6 +199,7 @@ export class OrdersService {
     const shippingCents = this.settings.shippingFor(pricing, data.country);
     const priceCents = data.led ? pricing.ledPrintCents : pricing.printCents;
 
+    let created: Order;
     try {
       const order = await this.prisma.order.create({
         data: {
@@ -205,12 +233,125 @@ export class OrdersService {
           totalCents: priceCents + shippingCents,
         },
       });
-      return this.toCustomerDto(order);
+      created = order;
     } catch (err) {
       await this.storage.remove(this.storage.originalPath(photoKey));
       await this.storage.remove(this.storage.previewPath(previewKey));
       throw err;
     }
+
+    // The order is safe in the database. A payment hiccup must not lose it:
+    // the customer can pay later from the confirmation or "My orders".
+    let checkoutUrl: string | null = null;
+    if (this.stripe) {
+      try {
+        checkoutUrl = await this.startCheckout(created);
+      } catch (err) {
+        this.log.error(`Checkout failed for ${orderCode(created.number)}: ${err}`);
+      }
+    }
+    return { ...this.toCustomerDto(created), checkoutUrl };
+  }
+
+  private async startCheckout(order: Order) {
+    if (!this.stripe) {
+      throw new ServiceUnavailableException({
+        code: 'PAYMENTS_OFF',
+        message: 'Online payment is not available',
+      });
+    }
+    const text = PAY_TEXT[order.locale] ?? PAY_TEXT.en;
+    const back = `${config.siteUrl}/${order.locale in PAY_TEXT ? order.locale : 'lv'}`;
+    const item = (name: string, amount: number) => ({
+      quantity: 1,
+      price_data: { currency: 'eur', unit_amount: amount, product_data: { name } },
+    });
+    const session = await this.stripe.checkout.sessions.create({
+      mode: 'payment',
+      locale: (order.locale in PAY_TEXT ? order.locale : 'auto') as 'lv' | 'ru' | 'en' | 'auto',
+      customer_email: order.email,
+      client_reference_id: order.id,
+      metadata: { orderId: order.id, orderCode: orderCode(order.number) },
+      payment_intent_data: {
+        description: `${orderCode(order.number)} · ${order.led ? text.led : text.print}`,
+        metadata: { orderId: order.id, orderCode: orderCode(order.number) },
+      },
+      line_items: [
+        item(`${order.led ? text.led : text.print} (${orderCode(order.number)})`, order.priceCents),
+        ...(order.shippingCents > 0 ? [item(text.shipping, order.shippingCents)] : []),
+      ],
+      success_url: `${back}?paid=${order.id}#order`,
+      cancel_url: `${back}?unpaid=${order.id}#order`,
+    });
+    if (!session.url) throw new Error('Stripe returned no checkout URL');
+    await this.prisma.order.update({
+      where: { id: order.id },
+      data: { stripeSessionId: session.id },
+    });
+    return session.url;
+  }
+
+  /** A fresh payment link for an order that is still unpaid. */
+  async checkoutFor(id: string) {
+    const order = await this.prisma.order.findUnique({ where: { id } });
+    if (!order) throw new NotFoundException();
+    if (order.paymentStatus !== 'UNPAID' || order.status === 'CANCELLED') {
+      throw fail('NOT_PAYABLE', 'This order cannot be paid');
+    }
+    return { url: await this.startCheckout(order) };
+  }
+
+  /**
+   * Order as the customer sees it, by its unguessable id. Asks Stripe about the
+   * last payment session first, so the page is right even if the webhook is late.
+   */
+  async paymentState(id: string) {
+    let order = await this.prisma.order.findUnique({ where: { id } });
+    if (!order) throw new NotFoundException();
+    if (this.stripe && order.paymentStatus === 'UNPAID' && order.stripeSessionId) {
+      try {
+        const session = await this.stripe.checkout.sessions.retrieve(order.stripeSessionId);
+        if (await this.settle(session)) {
+          order = (await this.prisma.order.findUnique({ where: { id } })) ?? order;
+        }
+      } catch (err) {
+        this.log.warn(`Could not read Stripe session for ${orderCode(order.number)}: ${err}`);
+      }
+    }
+    return this.toCustomerDto(order);
+  }
+
+  /** Marks the order paid when its checkout session has been paid. */
+  private async settle(session: Stripe.Checkout.Session) {
+    const orderId = session.metadata?.orderId ?? session.client_reference_id;
+    if (!orderId || session.payment_status !== 'paid') return false;
+    const { count } = await this.prisma.order.updateMany({
+      where: { id: orderId, paymentStatus: 'UNPAID' },
+      data: { paymentStatus: 'PAID', paidAt: new Date(), stripeSessionId: session.id },
+    });
+    if (count) this.log.log(`Order ${session.metadata?.orderCode ?? orderId} paid`);
+    return count > 0;
+  }
+
+  async stripeWebhook(rawBody: Buffer | undefined, signature: string | undefined) {
+    if (!this.stripe || !config.stripeWebhookSecret) throw new NotFoundException();
+    let event: Stripe.Event;
+    try {
+      event = this.stripe.webhooks.constructEvent(
+        rawBody ?? '',
+        signature ?? '',
+        config.stripeWebhookSecret,
+      );
+    } catch {
+      throw new BadRequestException('Bad signature');
+    }
+    if (
+      event.type === 'checkout.session.completed' ||
+      event.type === 'checkout.session.async_payment_succeeded'
+    ) {
+      await this.settle(event.data.object);
+    }
+    return { received: true };
   }
 
   async listForUser(userId: string) {

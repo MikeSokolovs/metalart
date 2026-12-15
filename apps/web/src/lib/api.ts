@@ -122,6 +122,9 @@ export interface CustomerOrder {
   previewUrl: string;
 }
 
+/** What POST /orders returns: the order plus a Stripe payment page, if payments are on. */
+export type CreatedOrder = CustomerOrder & { checkoutUrl: string | null };
+
 export const LOCKER_COUNTRIES = ['LV', 'LT', 'EE'];
 
 export const COUNTRIES = [

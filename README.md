@@ -19,8 +19,9 @@ Photo prints on aluminium (30 × 40 cm): storefront, admin panel and API in one 
   tracking number and prices.
 - Sign-in is Google only. Customers may sign in (optional) to see "My orders"; the admin panel
   requires a Google account listed in `ADMIN_EMAILS`.
-- Payment: orders are created as `UNPAID`. Stripe is not connected yet (`stripeSessionId` and
-  `paidAt` columns are ready for it).
+- Payment: Stripe Checkout. `POST /orders` returns `checkoutUrl`; the order turns `PAID` from the
+  `POST /api/stripe/webhook` event or when the customer returns (`GET /orders/:id/payment`).
+  Without `STRIPE_SECRET_KEY` orders stay `UNPAID` and are paid by invoice.
 
 ## Local development
 
@@ -39,6 +40,7 @@ replaces the Google button.
 ## Environment variables
 
 API (`apps/api/.env.example`): `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ADMIN_EMAILS`,
+`SITE_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
 `CORS_ORIGINS`, `UPLOAD_DIR`, `PUBLIC_API_URL`.
 
 Web and admin: `NEXT_PUBLIC_API_URL` (needed at build time).

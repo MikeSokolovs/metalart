@@ -23,6 +23,11 @@ export const config = {
   publicApiUrl: (
     process.env.PUBLIC_API_URL ?? `http://localhost:${process.env.PORT ?? 4000}`
   ).replace(/\/$/, ''),
+  /** Storefront origin: Stripe sends the customer back here after payment. */
+  siteUrl: (process.env.SITE_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
+  /** Online payment is off until the secret key is set. */
+  stripeSecretKey: process.env.STRIPE_SECRET_KEY ?? '',
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
   // Never honoured in production, whatever the env says.
   devLogin: !isProd && process.env.DEV_LOGIN === 'true',
 
