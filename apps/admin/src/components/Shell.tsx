@@ -11,8 +11,8 @@ function Logo() {
     <span className="logo">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-mark.svg" alt="" width={28} height={28} />
-      <span className="logoWord" aria-label="MetalArt">
-        metal<b>art</b>
+      <span className="logoWord" aria-label="Metalabilde">
+        metala<b>bilde</b>
       </span>
       <span className="logoTag">admin</span>
     </span>

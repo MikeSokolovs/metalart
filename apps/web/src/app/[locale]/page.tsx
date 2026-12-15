@@ -13,7 +13,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     name: t.sumPrint,
     description: t.metaDescription,
     image: [`${SITE_URL}/img/hero.webp`, `${SITE_URL}/img/room-sofa.webp`],
-    brand: { '@type': 'Brand', name: 'MetalArt' },
+    brand: { '@type': 'Brand', name: 'Metalabilde' },
     offers: {
       '@type': 'Offer',
       url: `${SITE_URL}/${locale}`,

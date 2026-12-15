@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     },
     openGraph: {
       type: 'website',
-      siteName: 'MetalArt',
+      siteName: 'Metalabilde',
       title: t.metaTitle,
       description: t.metaDescription,
       url: `/${locale}`,

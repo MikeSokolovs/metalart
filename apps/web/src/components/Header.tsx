@@ -80,7 +80,7 @@ export function Header() {
     <>
       <header className={`header ${scrolled ? 'scrolled' : ''}`}>
         <div className="headerBar">
-          <Link href={href()} aria-label="MetalArt" onClick={() => setOpen(false)}>
+          <Link href={href()} aria-label="Metalabilde" onClick={() => setOpen(false)}>
             <Logo />
           </Link>
           <nav className="nav" aria-label="Main">

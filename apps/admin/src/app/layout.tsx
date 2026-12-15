@@ -8,7 +8,7 @@ import './global.css';
 const font = Manrope({ subsets: ['latin', 'latin-ext', 'cyrillic'], display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'MetalArt · админка',
+  title: 'Metalabilde · админка',
   robots: { index: false, follow: false },
 };
 
