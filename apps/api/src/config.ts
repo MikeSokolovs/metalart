@@ -32,9 +32,8 @@ export const config = {
   sesRegion: process.env.SES_REGION ?? 'eu-west-1',
   sesAccessKeyId: process.env.SES_ACCESS_KEY_ID ?? '',
   sesSecretAccessKey: process.env.SES_SECRET_ACCESS_KEY ?? '',
-  mailFrom: process.env.MAIL_FROM ?? 'MetālaBilde <info@metalabilde.lv>',
-  mailReplyTo: process.env.MAIL_REPLY_TO ?? '',
-  /** Who hears about a new paid order. Defaults to the admins. */
+  mailFrom: process.env.MAIL_FROM ?? 'MetālaBilde <no-reply@metalabilde.lv>',
+  /** Who gets paid-order notices and contact form messages. Defaults to the admins. */
   notifyEmails: list(process.env.ORDER_NOTIFY_EMAILS ?? process.env.ADMIN_EMAILS),
   adminUrl: (process.env.ADMIN_URL ?? '').replace(/\/$/, ''),
   // Never honoured in production, whatever the env says.

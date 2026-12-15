@@ -1448,7 +1448,8 @@ input[type='range']::-moz-range-thumb {
   color: var(--text);
 }
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 52px;
   padding: 0 16px;
@@ -1470,11 +1471,13 @@ input[type='range']::-moz-range-thumb {
   background-position: right 16px center;
 }
 .field input:hover,
-.field select:hover {
+.field select:hover,
+.field textarea:hover {
   background-color: var(--bg-tint);
 }
 .field input:focus,
-.field select:focus {
+.field select:focus,
+.field textarea:focus {
   outline: 0;
   border-color: var(--ink);
   background-color: var(--surface);
@@ -1482,6 +1485,35 @@ input[type='range']::-moz-range-thumb {
 }
 .field input::placeholder {
   color: #a79f91;
+}
+.field textarea {
+  min-height: 132px;
+  padding: 14px 16px;
+  line-height: 1.5;
+  resize: vertical;
+  font-family: inherit;
+}
+.contactForm {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.contactForm > .field,
+.contactForm > .fieldRow,
+.contactForm > .formError {
+  width: 100%;
+}
+.contactDone {
+  justify-items: center;
+  text-align: center;
+  padding-block: 40px;
+}
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 .fieldRow {
   display: grid;

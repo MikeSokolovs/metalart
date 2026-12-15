@@ -43,7 +43,7 @@ const TEXT: Record<
     delivery: 'Piegāde',
     total: 'Kopā',
     myOrders: 'Mani pasūtījumi',
-    footer: 'Jautājumu gadījumā atbildiet uz šo e-pastu.',
+    footer: 'Vēstule nosūtīta automātiski. Neatbildiet uz to. Jautājumiem izmantojiet saziņas formu:',
   },
   ru: {
     paidSubject: (c) => `Заказ ${c} оплачен`,
@@ -58,7 +58,7 @@ const TEXT: Record<
     delivery: 'Доставка',
     total: 'Итого',
     myOrders: 'Мои заказы',
-    footer: 'При вопросах ответьте на это письмо.',
+    footer: 'Письмо отправлено автоматически. Не отвечайте на него. Для вопросов используйте форму связи:',
   },
   en: {
     paidSubject: (c) => `Order ${c} paid`,
@@ -73,7 +73,7 @@ const TEXT: Record<
     delivery: 'Delivery',
     total: 'Total',
     myOrders: 'My orders',
-    footer: 'For questions, reply to this email.',
+    footer: 'This email was sent automatically. Do not reply to it. For questions, use the contact form:',
   },
 };
 
@@ -135,13 +135,22 @@ export class MailService {
       })
     : null;
 
-  private async send(to: string[], subject: string, body: { html: string; text: string }) {
-    if (!this.ses || to.length === 0) return;
+  get enabled() {
+    return this.ses !== null && config.notifyEmails.length > 0;
+  }
+
+  private async send(
+    to: string[],
+    subject: string,
+    body: { html: string; text: string },
+    replyTo?: string,
+  ) {
+    if (!this.ses || to.length === 0) return false;
     try {
       await this.ses.send(
         new SendEmailCommand({
           FromEmailAddress: config.mailFrom,
-          ReplyToAddresses: config.mailReplyTo ? [config.mailReplyTo] : undefined,
+          ReplyToAddresses: replyTo ? [replyTo] : undefined,
           Destination: { ToAddresses: to },
           Content: {
             Simple: {
@@ -154,9 +163,34 @@ export class MailService {
           },
         }),
       );
+      return true;
     } catch (err) {
       this.log.warn(`"${subject}" not sent: ${(err as Error).message}`);
+      return false;
     }
+  }
+
+  private footer(o: Order) {
+    return `${TEXT[langOf(o)].footer} ${config.siteUrl}/${langOf(o)}#contact`;
+  }
+
+  /** A question from the site's contact form. Replying answers the visitor. */
+  contact(m: { name: string; email: string; message: string; locale: string }) {
+    return this.send(
+      config.notifyEmails,
+      `Вопрос с сайта: ${m.name}`,
+      layout({
+        title: 'Вопрос с сайта',
+        lines: m.message.split(/\r?\n/),
+        rows: [
+          ['Имя', m.name],
+          ['Email', m.email],
+          ['Язык сайта', m.locale],
+        ],
+        footer: 'Ответ на это письмо уйдёт отправителю вопроса.',
+      }),
+      m.email,
+    );
   }
 
   private rows(o: Order, t: (typeof TEXT)[Lang]): [string, string][] {
@@ -181,7 +215,7 @@ export class MailService {
           lines: [t.paidLead, t.paidNext],
           rows: this.rows(o, t),
           button: { label: t.myOrders, url: `${config.siteUrl}/${langOf(o)}/orders` },
-          footer: config.mailReplyTo ? t.footer : undefined,
+          footer: this.footer(o),
         }),
       ),
       this.send(
@@ -218,7 +252,7 @@ export class MailService {
           ...(o.trackingNumber ? ([[t.tracking, o.trackingNumber]] as [string, string][]) : []),
         ],
         button: { label: t.myOrders, url: `${config.siteUrl}/${langOf(o)}/orders` },
-        footer: config.mailReplyTo ? t.footer : undefined,
+        footer: this.footer(o),
       }),
     );
   }

@@ -6,6 +6,7 @@ import 'photoswipe/style.css';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
+import { ContactForm } from './ContactForm';
 import { Logo } from './Logo';
 import { OrderBuilder } from './OrderBuilder';
 import { Reveal } from './Reveal';
@@ -449,6 +450,19 @@ export function Home() {
         </div>
       </section>
 
+      {/* ── Contact ──────────────────────────────────────────────────── */}
+      <section id="contact" className="section">
+        <div className="wrap faqGrid">
+          <Reveal className="sectionHead">
+            <h2 className="sectionTitle">{t.contactTitle}</h2>
+            <p className="sectionSub">{t.contactSub}</p>
+          </Reveal>
+          <Reveal>
+            <ContactForm />
+          </Reveal>
+        </div>
+      </section>
+
       {/* ── Closing call to action ───────────────────────────────────── */}
       <section className="cta">
         <div className="wrap">
@@ -477,6 +491,7 @@ export function Home() {
             <Link href={href('#gallery')}>{t.navGallery}</Link>
             <Link href={href('#delivery')}>{t.navDelivery}</Link>
             <Link href={href('#faq')}>{t.navFaq}</Link>
+            <Link href={href('#contact')}>{t.navContact}</Link>
           </nav>
           <span className="copy">
             © {new Date().getFullYear()} MetālaBilde · {t.footerMade}
