@@ -25,6 +25,7 @@ const TEXT: Record<
     product: string;
     productLed: string;
     delivery: string;
+    address: string;
     total: string;
     myOrders: string;
     footer: string;
@@ -41,6 +42,7 @@ const TEXT: Record<
     product: 'Foto uz metāla 30 × 40 cm',
     productLed: 'Foto uz metāla 30 × 40 cm ar LED apgaismojumu',
     delivery: 'Piegāde',
+    address: 'Piegādes vieta',
     total: 'Kopā',
     myOrders: 'Mani pasūtījumi',
     footer: 'Vēstule nosūtīta automātiski. Neatbildiet uz to. Jautājumiem izmantojiet saziņas formu:',
@@ -56,6 +58,7 @@ const TEXT: Record<
     product: 'Фото на металле 30 × 40 см',
     productLed: 'Фото на металле 30 × 40 см с LED-подсветкой',
     delivery: 'Доставка',
+    address: 'Куда',
     total: 'Итого',
     myOrders: 'Мои заказы',
     footer: 'Письмо отправлено автоматически. Не отвечайте на него. Для вопросов используйте форму связи:',
@@ -71,6 +74,7 @@ const TEXT: Record<
     product: 'Photo on metal 30 × 40 cm',
     productLed: 'Photo on metal 30 × 40 cm with LED backlight',
     delivery: 'Delivery',
+    address: 'Deliver to',
     total: 'Total',
     myOrders: 'My orders',
     footer: 'This email was sent automatically. Do not reply to it. For questions, use the contact form:',
@@ -90,21 +94,24 @@ function layout(opts: {
   button?: { label: string; url: string };
   footer?: string;
 }) {
+  // Label above value: two columns do not fit on a phone and long values
+  // (addresses, e-mails) got squeezed into a few letters per line.
   const rows = opts.rows
     .map(
       ([k, v]) =>
-        `<tr><td style="padding:6px 16px 6px 0;color:#7a7468;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 0;color:#17140f">${esc(v)}</td></tr>`,
+        `<tr><td style="padding:10px 0;border-top:1px solid #eee9df"><div style="font-size:13px;line-height:1.3;color:#7a7468">${esc(k)}</div><div style="padding-top:3px;font-size:16px;line-height:1.4;color:#17140f;word-break:break-word">${esc(v)}</div></td></tr>`,
     )
     .join('');
-  const html = `<!doctype html><html><body style="margin:0;background:#f6f3ec;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+  const pad = 'padding-left:24px;padding-right:24px';
+  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"></head><body style="margin:0;padding:0;background:#f6f3ec;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f3ec"><tr><td align="center" style="padding:16px 8px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px">
-<tr><td style="padding:28px 32px 8px;font-size:20px;font-weight:600;color:#17140f">Metāla<span style="color:#e2562f">Bilde</span></td></tr>
-<tr><td style="padding:8px 32px 0;font-size:22px;font-weight:600;color:#17140f">${esc(opts.title)}</td></tr>
-<tr><td style="padding:12px 32px 0;font-size:15px;line-height:1.55;color:#3d382f">${opts.lines.map(esc).join('<br>')}</td></tr>
-<tr><td style="padding:20px 32px 0"><table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.4">${rows}</table></td></tr>
-${opts.button ? `<tr><td style="padding:24px 32px 0"><a href="${esc(opts.button.url)}" style="display:inline-block;background:#17140f;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-size:15px">${esc(opts.button.label)}</a></td></tr>` : ''}
-<tr><td style="padding:24px 32px 28px;font-size:13px;color:#7a7468">${esc(opts.footer ?? '')}</td></tr>
+<tr><td style="${pad};padding-top:24px;font-size:20px;font-weight:600;color:#17140f">Metāla<span style="color:#e2562f">Bilde</span></td></tr>
+<tr><td style="${pad};padding-top:14px;font-size:22px;line-height:1.25;font-weight:600;color:#17140f">${esc(opts.title)}</td></tr>
+<tr><td style="${pad};padding-top:10px;font-size:16px;line-height:1.5;color:#3d382f">${opts.lines.map(esc).join('<br>')}</td></tr>
+<tr><td style="${pad};padding-top:18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
+${opts.button ? `<tr><td style="${pad};padding-top:20px"><a href="${esc(opts.button.url)}" style="display:block;background:#17140f;color:#ffffff;text-decoration:none;text-align:center;padding:15px 22px;border-radius:999px;font-size:16px;font-weight:600">${esc(opts.button.label)}</a></td></tr>` : ''}
+<tr><td style="${pad};padding-top:20px;padding-bottom:24px;font-size:13px;line-height:1.5;color:#7a7468">${esc(opts.footer ?? '')}</td></tr>
 </table></td></tr></table></body></html>`;
   const text = [
     opts.title,
@@ -215,7 +222,8 @@ export class MailService {
     return [
       [t.order, orderCode(o.number)],
       [o.led ? t.productLed : t.product, money(o.priceCents)],
-      [t.delivery, `${money(o.shippingCents)} · ${destination(o)}`],
+      [t.delivery, money(o.shippingCents)],
+      [t.address, destination(o)],
       [t.total, money(o.totalCents)],
     ];
   }
@@ -244,7 +252,9 @@ export class MailService {
           lines: ['Оплата получена. Заказ ждёт изготовления.'],
           rows: [
             ...this.rows(o, TEXT.ru),
-            ['Клиент', `${o.customerName}, ${o.phone}, ${o.email}`],
+            ['Клиент', o.customerName],
+            ['Телефон', o.phone],
+            ['Email', o.email],
             ['Формат', o.orientation === 'PORTRAIT' ? 'Вертикальный' : 'Горизонтальный'],
           ],
           button: config.adminUrl
@@ -266,7 +276,7 @@ export class MailService {
         lines: [t.shippedLead],
         rows: [
           [t.order, code],
-          [t.delivery, destination(o)],
+          [t.address, destination(o)],
           ...(o.trackingNumber ? ([[t.tracking, o.trackingNumber]] as [string, string][]) : []),
         ],
         button: { label: t.myOrders, url: `${config.siteUrl}/${langOf(o)}/orders` },
