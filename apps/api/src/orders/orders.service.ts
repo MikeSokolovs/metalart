@@ -14,6 +14,7 @@ import { z } from 'zod';
 import type { SessionUser } from '../auth/auth.service';
 import { config } from '../config';
 import { StorageService } from '../files/storage.service';
+import { InvoiceService, invoiceCode } from '../invoice/invoice.service';
 import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma.service';
 import { SettingsService, isLockerCountry } from '../settings/settings.service';
@@ -97,6 +98,7 @@ export class OrdersService {
     private readonly storage: StorageService,
     private readonly settings: SettingsService,
     private readonly mail: MailService,
+    private readonly invoices: InvoiceService,
   ) {}
 
   async create(
@@ -335,9 +337,27 @@ export class OrdersService {
       this.log.log(`Order ${session.metadata?.orderCode ?? orderId} paid`);
       const order = await this.prisma.order.findUnique({ where: { id: orderId } });
       // Not awaited: Stripe and the customer should not wait for the mail server.
-      if (order) void this.mail.orderPaid(order);
+      if (order) void this.sendPaid(order);
     }
     return count > 0;
+  }
+
+  /** The "paid" letters with the invoice attached; never throws. */
+  private async sendPaid(order: Order) {
+    let invoice;
+    try {
+      invoice = await this.invoices.forOrder(order);
+    } catch (err) {
+      this.log.warn(`Invoice for ${orderCode(order.number)} failed: ${err}`);
+    }
+    await this.mail.orderPaid(order, invoice);
+  }
+
+  /** The invoice PDF of a paid order. Like the order itself, it is reached by its id. */
+  async invoice(id: string) {
+    const order = await this.prisma.order.findUnique({ where: { id } });
+    if (!order || order.paymentStatus === 'UNPAID') throw new NotFoundException();
+    return this.invoices.forOrder(order);
   }
 
   async stripeWebhook(rawBody: Buffer | undefined, signature: string | undefined) {
@@ -435,7 +455,7 @@ export class OrdersService {
       void this.mail.orderShipped(updated);
     }
     if (updated.paymentStatus === 'PAID' && exists.paymentStatus === 'UNPAID') {
-      void this.mail.orderPaid(updated);
+      void this.sendPaid(updated);
     }
     return this.adminGet(id);
   }
@@ -446,6 +466,8 @@ export class OrdersService {
       code: orderCode(o.number),
       status: o.status,
       paymentStatus: o.paymentStatus,
+      invoiceUrl:
+        o.paymentStatus === 'UNPAID' ? null : `${config.publicApiUrl}/api/orders/${o.id}/invoice`,
       orientation: o.orientation,
       led: o.led,
       country: o.country,
@@ -465,6 +487,9 @@ export class OrdersService {
     return {
       ...rest,
       code: orderCode(number),
+      invoiceCode: o.invoiceNo ? invoiceCode(o.invoiceNo) : null,
+      invoiceUrl:
+        o.paymentStatus === 'UNPAID' ? null : `${config.publicApiUrl}/api/orders/${o.id}/invoice`,
       cropPixels: cropPixels(o),
       previewUrl: this.storage.signedUrl(o.id, 'preview'),
       originalUrl: this.storage.signedUrl(o.id, 'original'),

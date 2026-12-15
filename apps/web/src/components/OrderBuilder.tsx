@@ -252,6 +252,13 @@ export function OrderBuilder() {
             {t.doneNumber}: <b>{done.code}</b> · {t.sumTotal}:{' '}
             <b>{money(done.totalCents)}</b>
           </p>
+          {done.invoiceUrl && (
+            <p>
+              <a className="invoiceLink" href={done.invoiceUrl} target="_blank" rel="noreferrer">
+                {t.invoice}
+              </a>
+            </p>
+          )}
           {error && <p className="formError">{error}</p>}
           <div className="doneActions">
             {done.paymentStatus === 'UNPAID' && done.status !== 'CANCELLED' && (

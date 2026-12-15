@@ -11,13 +11,14 @@ import {
   Post,
   Query,
   Req,
+  Res,
   UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { RawBodyRequest } from '@nestjs/common';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { join } from 'node:path';
 import type { SessionUser } from '../auth/auth.service';
 import {
@@ -51,6 +52,18 @@ function rateLimit(ip: string) {
 @Controller('orders')
 export class OrdersController {
   constructor(private readonly orders: OrdersService) {}
+
+  @Get(':id/invoice')
+  async invoice(@Param('id') id: string, @Res() res: Response) {
+    const { filename, pdf } = await this.orders.invoice(id);
+    res
+      .set({
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `inline; filename="${filename}"`,
+        'Cache-Control': 'private, no-store',
+      })
+      .send(pdf);
+  }
 
   @Post()
   @UseGuards(OptionalAuthGuard)

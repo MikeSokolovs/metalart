@@ -89,6 +89,8 @@ model Order {
   // Filled in once Stripe is connected
   stripeSessionId String?
   paidAt          DateTime?
+  // Given once, when the order is paid (see the invoice_no_seq sequence).
+  invoiceNo       Int?      @unique
 
   trackingNumber String?
   adminNote      String?

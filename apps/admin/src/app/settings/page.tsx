@@ -17,6 +17,72 @@ type Key = (typeof FIELDS)[number][0];
 
 const toEuros = (cents: number) => (cents / 100).toFixed(2);
 
+const SELLER_FIELDS = [
+  ['name', 'Имя и фамилия или название'],
+  ['regNo', 'Регистрационный номер налогоплательщика'],
+  ['address', 'Адрес'],
+  ['vatNo', 'Номер плательщика НДС (пусто, если не плательщик)'],
+  ['iban', 'Счёт IBAN (необязательно)'],
+] as const;
+
+type Seller = Record<(typeof SELLER_FIELDS)[number][0], string>;
+
+function SellerCard() {
+  const { token } = useSession();
+  const [seller, setSeller] = useState<Seller | null>(null);
+  const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api<Seller>('/admin/settings/seller', { token })
+      .then(setSeller)
+      .catch((e: Error) => setError(e.message));
+  }, [token]);
+
+  async function save() {
+    if (!seller) return;
+    setError('');
+    setState('saving');
+    try {
+      setSeller(await api<Seller>('/admin/settings/seller', { method: 'PUT', token, body: seller }));
+      setState('saved');
+    } catch (e) {
+      setError((e as Error).message);
+      setState('idle');
+    }
+  }
+
+  return (
+    <section className="card narrow sellerCard">
+      <h2 className="cardTitle">Реквизиты продавца</h2>
+      <p className="muted">
+        Печатаются в счёте, который клиент получает после оплаты. Изменения применяются к счетам,
+        открытым после сохранения.
+      </p>
+      {seller &&
+        SELLER_FIELDS.map(([key, label]) => (
+          <label key={key} className="field">
+            <span>{label}</span>
+            <input
+              value={seller[key]}
+              onChange={(e) => {
+                setSeller({ ...seller, [key]: e.target.value });
+                setState('idle');
+              }}
+            />
+          </label>
+        ))}
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
+        <button type="button" className="btn" onClick={save} disabled={!seller || state === 'saving'}>
+          {state === 'saving' ? 'Сохраняем…' : 'Сохранить'}
+        </button>
+        {state === 'saved' && <span className="ok">Сохранено</span>}
+      </div>
+    </section>
+  );
+}
+
 export default function SettingsPage() {
   const { token, config } = useSession();
   const [values, setValues] = useState<Record<Key, string> | null>(null);
@@ -71,7 +137,7 @@ export default function SettingsPage() {
   return (
     <>
       <div className="pageHead">
-        <h1>Цены</h1>
+        <h1>Цены и реквизиты</h1>
       </div>
       <section className="card narrow">
         <p className="muted">
@@ -103,6 +169,7 @@ export default function SettingsPage() {
           {state === 'saved' && <span className="ok">Сохранено</span>}
         </div>
       </section>
+      <SellerCard />
     </>
   );
 }

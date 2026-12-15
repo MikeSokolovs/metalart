@@ -1,0 +1,188 @@
+import { Injectable } from '@nestjs/common';
+import type { Order } from '@prisma/client';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import PDFDocument from 'pdfkit';
+import { orderCode } from '../orders/order.util';
+import { PrismaService } from '../prisma.service';
+import { Seller, SettingsService } from '../settings/settings.service';
+
+// Fonts with Latvian diacritics and Cyrillic; the built-in PDF fonts have neither.
+// Resolved at run time from node_modules: the bundler would turn a plain
+// require.resolve into a module id.
+const fromCwd = createRequire(join(process.cwd(), 'index.js'));
+const FONT = fromCwd.resolve('dejavu-fonts-ttf/ttf/DejaVuSans.ttf');
+const FONT_BOLD = fromCwd.resolve('dejavu-fonts-ttf/ttf/DejaVuSans-Bold.ttf');
+
+const VAT_RATE = 21;
+
+export const invoiceCode = (no: number) => `MB-${String(no).padStart(5, '0')}`;
+
+const money = (cents: number) => `${(cents / 100).toFixed(2).replace('.', ',')} €`;
+
+const date = (d: Date) =>
+  new Intl.DateTimeFormat('lv-LV', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'Europe/Riga',
+  }).format(d);
+
+const COUNTRY: Record<string, string> = { LV: 'Latvija', LT: 'Lietuva', EE: 'Igaunija' };
+
+export interface Invoice {
+  filename: string;
+  pdf: Buffer;
+}
+
+/** The invoice (rēķins) for a paid order, in Latvian, as a PDF. */
+@Injectable()
+export class InvoiceService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly settings: SettingsService,
+  ) {}
+
+  /** Gives a paid order its invoice number once; later calls keep it. */
+  async number(order: Order): Promise<number> {
+    if (order.invoiceNo) return order.invoiceNo;
+    await this.prisma.$executeRaw`
+      UPDATE "Order" SET "invoiceNo" = nextval('invoice_no_seq')
+      WHERE "id" = ${order.id} AND "invoiceNo" IS NULL`;
+    const row = await this.prisma.order.findUnique({
+      where: { id: order.id },
+      select: { invoiceNo: true },
+    });
+    if (!row?.invoiceNo) throw new Error('Invoice number was not assigned');
+    return row.invoiceNo;
+  }
+
+  async forOrder(order: Order): Promise<Invoice> {
+    const no = await this.number(order);
+    const seller = await this.settings.getSeller();
+    const pdf = await render(order, no, seller);
+    return { filename: `rekins-${invoiceCode(no)}.pdf`, pdf };
+  }
+}
+
+function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 50 });
+    const chunks: Buffer[] = [];
+    doc.on('data', (c: Buffer) => chunks.push(c));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+    doc.registerFont('r', FONT).registerFont('b', FONT_BOLD);
+    doc.info.Title = `Rēķins ${invoiceCode(no)}`;
+
+    const left = 50;
+    const right = 545;
+    const width = right - left;
+    const ink = '#17140f';
+    const muted = '#6f685d';
+    const paidAt = o.paidAt ?? new Date();
+
+    doc.font('b').fontSize(18).fillColor(ink).text('Metāla', left, 50, { continued: true });
+    doc.fillColor('#e2562f').text('Bilde');
+    doc.font('b').fontSize(20).fillColor(ink).text(`Rēķins Nr. ${invoiceCode(no)}`, left, 92);
+    doc.font('r').fontSize(10).fillColor(muted);
+    doc.text(`Datums: ${date(paidAt)}`, left, 122);
+    doc.text(`Pasūtījums: ${orderCode(o.number)}`, left, 137);
+
+    // Seller and buyer side by side.
+    const colW = width / 2 - 12;
+    const block = (title: string, lines: string[], x: number, y: number) => {
+      doc.font('b').fontSize(9).fillColor(muted).text(title.toUpperCase(), x, y, { width: colW });
+      doc.font('r').fontSize(10.5).fillColor(ink);
+      let cy = y + 16;
+      for (const line of lines.filter(Boolean)) {
+        doc.text(line, x, cy, { width: colW });
+        cy = doc.y + 3;
+      }
+      return cy;
+    };
+    const sellerEnd = block(
+      'Pārdevējs',
+      [
+        seller.name,
+        seller.regNo && `Reģ. Nr. ${seller.regNo}`,
+        seller.vatNo ? `PVN Nr. ${seller.vatNo}` : 'Nav PVN maksātājs',
+        seller.address,
+        seller.iban && `Konts: ${seller.iban}`,
+      ],
+      left,
+      175,
+    );
+    const address =
+      o.lockerName ??
+      [o.street, o.city, o.postcode, COUNTRY[o.country] ?? o.country].filter(Boolean).join(', ');
+    const buyerEnd = block(
+      'Pircējs',
+      [o.customerName, o.email, o.phone, `Piegāde: ${address}`],
+      left + colW + 24,
+      175,
+    );
+
+    // Items.
+    let y = Math.max(sellerEnd, buyerEnd) + 26;
+    const cols = { name: left, qty: 330, price: 385, sum: 465 };
+    const numW = right - cols.sum;
+    doc.font('b').fontSize(9).fillColor(muted);
+    doc.text('NOSAUKUMS', cols.name, y);
+    doc.text('DAUDZ.', cols.qty, y, { width: 45, align: 'right' });
+    doc.text('CENA', cols.price, y, { width: 70, align: 'right' });
+    doc.text('SUMMA', cols.sum, y, { width: numW, align: 'right' });
+    y += 16;
+    doc.moveTo(left, y).lineTo(right, y).strokeColor('#cfc7b6').lineWidth(1).stroke();
+    y += 10;
+
+    const items: [string, number][] = [
+      [
+        o.led
+          ? 'Foto uz metāla 30 × 40 cm ar LED apgaismojumu'
+          : 'Foto uz metāla 30 × 40 cm',
+        o.priceCents,
+      ],
+      [o.deliveryMethod === 'OMNIVA_LOCKER' ? 'Piegāde: Omniva pakomāts' : 'Piegāde: kurjers', o.shippingCents],
+    ];
+    doc.font('r').fontSize(10.5).fillColor(ink);
+    for (const [name, cents] of items) {
+      doc.text(name, cols.name, y, { width: cols.qty - cols.name - 10 });
+      const rowEnd = doc.y;
+      doc.text('1', cols.qty, y, { width: 45, align: 'right' });
+      doc.text(money(cents), cols.price, y, { width: 70, align: 'right' });
+      doc.text(money(cents), cols.sum, y, { width: numW, align: 'right' });
+      y = rowEnd + 8;
+      doc.moveTo(left, y).lineTo(right, y).strokeColor('#e2dccf').lineWidth(0.5).stroke();
+      y += 10;
+    }
+
+    // Totals.
+    const total = (label: string, value: string, bold = false) => {
+      doc.font(bold ? 'b' : 'r').fontSize(bold ? 12 : 10.5).fillColor(ink);
+      doc.text(label, cols.qty - 60, y, { width: cols.sum - cols.qty + 50, align: 'right' });
+      doc.text(value, cols.sum, y, { width: numW, align: 'right' });
+      y += bold ? 22 : 17;
+    };
+    y += 4;
+    if (seller.vatNo) {
+      // Prices on the site include VAT.
+      const vat = Math.round((o.totalCents * VAT_RATE) / (100 + VAT_RATE));
+      total('Summa bez PVN', money(o.totalCents - vat));
+      total(`PVN ${VAT_RATE}%`, money(vat));
+    }
+    total('Kopā apmaksai', money(o.totalCents), true);
+
+    y += 14;
+    doc.font('r').fontSize(10.5).fillColor(ink);
+    doc.text(
+      `Apmaksāts ${date(paidAt)}${o.stripeSessionId ? ' ar maksājumu karti' : ''}.`,
+      left,
+      y,
+      { width },
+    );
+    doc.font('r').fontSize(9).fillColor(muted);
+    doc.text('Rēķins sagatavots elektroniski un ir derīgs bez paraksta.', left, doc.y + 10, { width });
+    doc.end();
+  });
+}

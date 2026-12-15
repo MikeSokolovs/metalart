@@ -136,6 +136,11 @@ export default function MyOrdersPage() {
                       {t.payNow}
                     </button>
                   )}
+                  {o.invoiceUrl && (
+                    <a className="invoiceLink" href={o.invoiceUrl} target="_blank" rel="noreferrer">
+                      {t.invoice}
+                    </a>
+                  )}
                 </div>
               </li>
             );

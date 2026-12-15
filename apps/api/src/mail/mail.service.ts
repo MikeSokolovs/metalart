@@ -26,6 +26,7 @@ const TEXT: Record<
     productLed: string;
     delivery: string;
     address: string;
+    invoiceAttached: string;
     total: string;
     myOrders: string;
     footer: string;
@@ -43,6 +44,7 @@ const TEXT: Record<
     productLed: 'Foto uz metāla 30 × 40 cm ar LED apgaismojumu',
     delivery: 'Piegāde',
     address: 'Piegādes vieta',
+    invoiceAttached: 'Rēķins ir pielikumā.',
     total: 'Kopā',
     myOrders: 'Mani pasūtījumi',
     footer: 'Vēstule nosūtīta automātiski. Neatbildiet uz to. Jautājumiem izmantojiet saziņas formu:',
@@ -59,6 +61,7 @@ const TEXT: Record<
     productLed: 'Фото на металле 30 × 40 см с LED-подсветкой',
     delivery: 'Доставка',
     address: 'Куда',
+    invoiceAttached: 'Счёт во вложении.',
     total: 'Итого',
     myOrders: 'Мои заказы',
     footer: 'Письмо отправлено автоматически. Не отвечайте на него. Для вопросов используйте форму связи:',
@@ -75,6 +78,7 @@ const TEXT: Record<
     productLed: 'Photo on metal 30 × 40 cm with LED backlight',
     delivery: 'Delivery',
     address: 'Deliver to',
+    invoiceAttached: 'The invoice is attached.',
     total: 'Total',
     myOrders: 'My orders',
     footer: 'This email was sent automatically. Do not reply to it. For questions, use the contact form:',
@@ -151,6 +155,7 @@ export class MailService {
     subject: string,
     body: { html: string; text: string },
     replyTo?: string,
+    attachment?: { filename: string; pdf: Buffer },
   ) {
     if (!this.ses || to.length === 0) return false;
     try {
@@ -166,6 +171,17 @@ export class MailService {
                 Html: { Data: body.html, Charset: 'UTF-8' },
                 Text: { Data: body.text, Charset: 'UTF-8' },
               },
+              Attachments: attachment
+                ? [
+                    {
+                      FileName: attachment.filename,
+                      RawContent: attachment.pdf,
+                      ContentType: 'application/pdf',
+                      ContentDisposition: 'ATTACHMENT',
+                      ContentTransferEncoding: 'BASE64',
+                    },
+                  ]
+                : undefined,
             },
           },
         }),
@@ -229,7 +245,7 @@ export class MailService {
   }
 
   /** To the customer and to the shop, once the payment has arrived. */
-  async orderPaid(o: Order) {
+  async orderPaid(o: Order, invoice?: { filename: string; pdf: Buffer }) {
     const t = TEXT[langOf(o)];
     const code = orderCode(o.number);
     await Promise.all([
@@ -238,11 +254,13 @@ export class MailService {
         t.paidSubject(code),
         layout({
           title: t.paidSubject(code),
-          lines: [t.paidLead, t.paidNext],
+          lines: [t.paidLead, t.paidNext, ...(invoice ? [t.invoiceAttached] : [])],
           rows: this.rows(o, t),
           button: { label: t.myOrders, url: `${config.siteUrl}/${langOf(o)}/orders` },
           footer: this.footer(o),
         }),
+        undefined,
+        invoice,
       ),
       this.send(
         config.notifyEmails,
@@ -261,6 +279,8 @@ export class MailService {
             ? { label: 'Открыть заказ', url: `${config.adminUrl}/orders/${o.id}` }
             : undefined,
         }),
+        undefined,
+        invoice,
       ),
     ]);
   }

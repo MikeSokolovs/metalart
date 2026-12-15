@@ -24,6 +24,28 @@ export const DEFAULT_PRICING: Pricing = {
   shipping: { LV: 500, LT: 800, EE: 800, OTHER: 1000 },
 };
 
+const line = z.string().trim().max(200);
+
+/** Who sells: printed on invoices. */
+export const sellerSchema = z.object({
+  name: line.min(1),
+  regNo: line.default(''),
+  address: line.default(''),
+  /** Empty when the seller is not registered for VAT. */
+  vatNo: line.default(''),
+  iban: line.default(''),
+});
+
+export type Seller = z.infer<typeof sellerSchema>;
+
+export const DEFAULT_SELLER: Seller = {
+  name: 'Andrejs Volkovs',
+  regNo: '',
+  address: '',
+  vatNo: '',
+  iban: '',
+};
+
 export const LOCKER_COUNTRIES = ['LV', 'LT', 'EE'] as const;
 export const isLockerCountry = (c: string): c is 'LV' | 'LT' | 'EE' =>
   (LOCKER_COUNTRIES as readonly string[]).includes(c);
@@ -47,6 +69,21 @@ export class SettingsService {
       create: { key: 'pricing', value: pricing },
     });
     return pricing;
+  }
+
+  async getSeller(): Promise<Seller> {
+    const row = await this.prisma.setting.findUnique({ where: { key: 'seller' } });
+    const parsed = sellerSchema.safeParse(row?.value);
+    return parsed.success ? parsed.data : DEFAULT_SELLER;
+  }
+
+  async setSeller(seller: Seller) {
+    await this.prisma.setting.upsert({
+      where: { key: 'seller' },
+      update: { value: seller },
+      create: { key: 'seller', value: seller },
+    });
+    return seller;
   }
 
   shippingFor(pricing: Pricing, country: string) {

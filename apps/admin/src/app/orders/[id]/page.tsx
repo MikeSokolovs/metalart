@@ -229,6 +229,16 @@ export default function OrderPage() {
                   <dd>{dateTime(order.paidAt)}</dd>
                 </>
               )}
+              {order.invoiceUrl && (
+                <>
+                  <dt>Счёт</dt>
+                  <dd>
+                    <a href={order.invoiceUrl} target="_blank" rel="noreferrer">
+                      {order.invoiceCode ?? 'Открыть'} (PDF)
+                    </a>
+                  </dd>
+                </>
+              )}
             </dl>
           </section>
         </div>

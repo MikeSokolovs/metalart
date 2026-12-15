@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { AdminGuard } from '../auth/guards';
 import { config } from '../config';
-import { SettingsService, pricingSchema } from './settings.service';
+import { SettingsService, pricingSchema, sellerSchema } from './settings.service';
 
 @Controller()
 export class SettingsController {
@@ -34,5 +34,19 @@ export class SettingsController {
     const parsed = pricingSchema.safeParse(body);
     if (!parsed.success) throw new BadRequestException('Invalid pricing');
     return this.settings.setPricing(parsed.data);
+  }
+
+  @Get('admin/settings/seller')
+  @UseGuards(AdminGuard)
+  seller() {
+    return this.settings.getSeller();
+  }
+
+  @Put('admin/settings/seller')
+  @UseGuards(AdminGuard)
+  updateSeller(@Body() body: unknown) {
+    const parsed = sellerSchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException('Invalid seller details');
+    return this.settings.setSeller(parsed.data);
   }
 }

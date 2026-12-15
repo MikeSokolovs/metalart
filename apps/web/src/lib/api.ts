@@ -109,6 +109,8 @@ export interface CustomerOrder {
   code: string;
   status: OrderStatus;
   paymentStatus: 'UNPAID' | 'PAID' | 'REFUNDED';
+  /** PDF invoice, once the order is paid. */
+  invoiceUrl: string | null;
   orientation: 'PORTRAIT' | 'LANDSCAPE';
   led: boolean;
   country: string;

@@ -87,6 +87,8 @@ export interface AdminOrder {
   shippingCents: number;
   totalCents: number;
   paidAt: string | null;
+  invoiceCode: string | null;
+  invoiceUrl: string | null;
   trackingNumber: string | null;
   adminNote: string | null;
   createdAt: string;

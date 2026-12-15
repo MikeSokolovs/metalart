@@ -5,6 +5,7 @@ import { AdminGuard, AuthGuard, OptionalAuthGuard } from './auth/guards';
 import { UsersController } from './auth/users.controller';
 import { FilesController } from './files/files.controller';
 import { StorageService } from './files/storage.service';
+import { InvoiceService } from './invoice/invoice.service';
 import { ContactController } from './mail/contact.controller';
 import { MailService } from './mail/mail.service';
 import { OmnivaController } from './omniva/omniva.controller';
@@ -40,6 +41,7 @@ class HealthController {
     OmnivaController,
   ],
   providers: [
+    InvoiceService,
     PrismaService,
     AuthService,
     AuthGuard,

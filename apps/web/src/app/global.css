@@ -2638,3 +2638,12 @@ input[type='range']::-moz-range-thumb {
   gap: 8px;
   margin-top: 12px;
 }
+
+.invoiceLink {
+  font-size: 14px;
+  text-decoration: underline;
+  color: var(--muted);
+}
+.invoiceLink:hover {
+  color: var(--ink);
+}
