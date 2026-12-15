@@ -25,7 +25,7 @@ export function ContactForm() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    if (name.trim().length < 2 || message.trim().length < 5 || !email.trim()) {
+    if (!name.trim() || !message.trim() || !email.trim()) {
       return setError(t.contactErrFields);
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return setError(t.errEmail);

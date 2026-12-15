@@ -13,9 +13,9 @@ import { z } from 'zod';
 import { MailService } from './mail.service';
 
 const schema = z.object({
-  name: z.string().trim().min(2).max(120),
+  name: z.string().trim().min(1).max(120),
   email: z.email().max(200),
-  message: z.string().trim().min(5).max(4000),
+  message: z.string().trim().min(1).max(4000),
   locale: z.enum(['lv', 'ru', 'en']).default('lv'),
   // Honeypot: people never see this field, bots fill it in.
   website: z.string().max(200).optional(),
