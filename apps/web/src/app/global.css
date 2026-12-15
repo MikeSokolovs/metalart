@@ -2611,3 +2611,30 @@ input[type='range']::-moz-range-thumb {
     translate: 0 0;
   }
 }
+
+/* Analytics consent */
+.cookieBar {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  max-width: 520px;
+  margin-left: auto;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(23, 20, 15, 0.16);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cookieBar a {
+  text-decoration: underline;
+}
+.cookieBarActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}

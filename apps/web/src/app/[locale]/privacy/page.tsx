@@ -44,7 +44,7 @@ const DOCS: Record<Locale, Doc> = {
           'Omniva: sūtījuma piegāde.',
           'Amazon Web Services: e-pasta paziņojumu nosūtīšana.',
           'Railway: vietnes un datubāzes mitināšana.',
-          'Google: pieteikšanās ar Google kontu.',
+          'Google: pieteikšanās ar Google kontu un apmeklējumu statistika (Google Analytics) ar jūsu piekrišanu.',
         ],
       },
       {
@@ -64,7 +64,7 @@ const DOCS: Record<Locale, Doc> = {
       {
         h: '7. Sīkdatnes',
         p: [
-          'Vietne izmanto tikai darbībai nepieciešamo vietējo krātuvi: pieteikšanās sesiju. Reklāmas un analītikas sīkdatnes netiek izmantotas. Maksājuma lapā Stripe izmanto savas sīkdatnes.',
+          'Darbībai vietne izmanto vietējo krātuvi: pieteikšanās sesiju un jūsu izvēli par statistiku. Ar jūsu piekrišanu apmeklējumus uzskaita Google Analytics, kas izmanto savas sīkdatnes. Piekrišanu var atsaukt, iztīrot vietnes datus pārlūkā. Reklāmas sīkdatnes netiek izmantotas. Maksājuma lapā Stripe izmanto savas sīkdatnes.',
         ],
       },
     ],
@@ -106,7 +106,7 @@ const DOCS: Record<Locale, Doc> = {
           'Omniva: доставка отправления.',
           'Amazon Web Services: отправка писем.',
           'Railway: хостинг сайта и базы данных.',
-          'Google: вход через аккаунт Google.',
+          'Google: вход через аккаунт Google и статистика посещений (Google Analytics) с вашего согласия.',
         ],
       },
       {
@@ -126,7 +126,7 @@ const DOCS: Record<Locale, Doc> = {
       {
         h: '7. Файлы cookie',
         p: [
-          'Сайт использует только необходимое для работы локальное хранилище: сессию входа. Рекламные и аналитические cookie не используются. На странице оплаты Stripe использует собственные cookie.',
+          'Для работы сайт использует локальное хранилище: сессию входа и ваш выбор о статистике. С вашего согласия посещения считает Google Analytics, который использует собственные cookie. Согласие отзывается очисткой данных сайта в браузере. Рекламные cookie не используются. На странице оплаты Stripe использует собственные cookie.',
         ],
       },
     ],
@@ -168,7 +168,7 @@ const DOCS: Record<Locale, Doc> = {
           'Omniva: parcel delivery.',
           'Amazon Web Services: sending email notices.',
           'Railway: hosting of the site and database.',
-          'Google: sign-in with a Google account.',
+          'Google: sign-in with a Google account and visit statistics (Google Analytics) with your consent.',
         ],
       },
       {
@@ -188,7 +188,7 @@ const DOCS: Record<Locale, Doc> = {
       {
         h: '7. Cookies',
         p: [
-          'The site uses only the local storage required for operation: the sign-in session. No advertising or analytics cookies are used. On the payment page Stripe uses its own cookies.',
+          'For operation the site uses local storage: the sign-in session and your choice about statistics. With your consent visits are counted by Google Analytics, which uses its own cookies. Consent is withdrawn by clearing the site data in the browser. No advertising cookies are used. On the payment page Stripe uses its own cookies.',
         ],
       },
     ],

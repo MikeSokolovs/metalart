@@ -10,6 +10,7 @@ import {
   api,
   upload,
 } from '../lib/api';
+import { track } from './Analytics';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { Cropper, MAX_ZOOM, View, cropFor } from './Cropper';
@@ -75,6 +76,13 @@ export function OrderBuilder() {
     api<CustomerOrder>(`/orders/${encodeURIComponent(id)}/payment`)
       .then((order) => {
         setDone(order);
+        if (params.has('paid') && order.paymentStatus === 'PAID') {
+          track('purchase', {
+            transaction_id: order.code,
+            value: order.totalCents / 100,
+            currency: 'EUR',
+          });
+        }
         window.history.replaceState(null, '', `${window.location.pathname}#order`);
         topRef.current?.scrollIntoView({ block: 'start' });
       })
