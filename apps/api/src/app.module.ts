@@ -4,6 +4,7 @@ import { AuthService } from './auth/auth.service';
 import { AdminGuard, AuthGuard, OptionalAuthGuard } from './auth/guards';
 import { FilesController } from './files/files.controller';
 import { StorageService } from './files/storage.service';
+import { MailService } from './mail/mail.service';
 import { OmnivaController } from './omniva/omniva.controller';
 import {
   AdminOrdersController,
@@ -42,6 +43,7 @@ class HealthController {
     AdminGuard,
     StorageService,
     SettingsService,
+    MailService,
     OrdersService,
   ],
 })

@@ -14,6 +14,7 @@ import { z } from 'zod';
 import type { SessionUser } from '../auth/auth.service';
 import { config } from '../config';
 import { StorageService } from '../files/storage.service';
+import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma.service';
 import { SettingsService, isLockerCountry } from '../settings/settings.service';
 import { cropPixels, orderCode } from './order.util';
@@ -95,6 +96,7 @@ export class OrdersService {
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
     private readonly settings: SettingsService,
+    private readonly mail: MailService,
   ) {}
 
   async create(
@@ -329,7 +331,12 @@ export class OrdersService {
       where: { id: orderId, paymentStatus: 'UNPAID' },
       data: { paymentStatus: 'PAID', paidAt: new Date(), stripeSessionId: session.id },
     });
-    if (count) this.log.log(`Order ${session.metadata?.orderCode ?? orderId} paid`);
+    if (count) {
+      this.log.log(`Order ${session.metadata?.orderCode ?? orderId} paid`);
+      const order = await this.prisma.order.findUnique({ where: { id: orderId } });
+      // Not awaited: Stripe and the customer should not wait for the mail server.
+      if (order) void this.mail.orderPaid(order);
+    }
     return count > 0;
   }
 
@@ -423,7 +430,13 @@ export class OrdersService {
     if (parsed.data.paymentStatus === 'PAID' && !exists.paidAt) {
       data.paidAt = new Date();
     }
-    await this.prisma.order.update({ where: { id }, data });
+    const updated = await this.prisma.order.update({ where: { id }, data });
+    if (updated.status === 'SHIPPED' && exists.status !== 'SHIPPED') {
+      void this.mail.orderShipped(updated);
+    }
+    if (updated.paymentStatus === 'PAID' && exists.paymentStatus === 'UNPAID') {
+      void this.mail.orderPaid(updated);
+    }
     return this.adminGet(id);
   }
 

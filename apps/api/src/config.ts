@@ -28,6 +28,15 @@ export const config = {
   /** Online payment is off until the secret key is set. */
   stripeSecretKey: process.env.STRIPE_SECRET_KEY ?? '',
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
+  /** Order letters go through Amazon SES; off until the access key is set. */
+  sesRegion: process.env.SES_REGION ?? 'eu-west-1',
+  sesAccessKeyId: process.env.SES_ACCESS_KEY_ID ?? '',
+  sesSecretAccessKey: process.env.SES_SECRET_ACCESS_KEY ?? '',
+  mailFrom: process.env.MAIL_FROM ?? 'MetālaBilde <info@metalabilde.lv>',
+  mailReplyTo: process.env.MAIL_REPLY_TO ?? '',
+  /** Who hears about a new paid order. Defaults to the admins. */
+  notifyEmails: list(process.env.ORDER_NOTIFY_EMAILS ?? process.env.ADMIN_EMAILS),
+  adminUrl: (process.env.ADMIN_URL ?? '').replace(/\/$/, ''),
   // Never honoured in production, whatever the env says.
   devLogin: !isProd && process.env.DEV_LOGIN === 'true',
 

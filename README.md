@@ -22,6 +22,8 @@ Photo prints on aluminium (30 × 40 cm): storefront, admin panel and API in one 
 - Payment: Stripe Checkout. `POST /orders` returns `checkoutUrl`; the order turns `PAID` from the
   `POST /api/stripe/webhook` event or when the customer returns (`GET /orders/:id/payment`).
   Without `STRIPE_SECRET_KEY` orders stay `UNPAID` and are paid by invoice.
+- Mail: Amazon SES (`apps/api/src/mail`). The customer gets "paid" and "shipped" letters in the
+  order's language; `ORDER_NOTIFY_EMAILS` (default `ADMIN_EMAILS`) hear about each paid order.
 
 ## Local development
 
@@ -40,7 +42,8 @@ replaces the Google button.
 ## Environment variables
 
 API (`apps/api/.env.example`): `DATABASE_URL`, `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ADMIN_EMAILS`,
-`SITE_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+`SITE_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SES_REGION`, `SES_ACCESS_KEY_ID`,
+`SES_SECRET_ACCESS_KEY`, `MAIL_FROM`, `MAIL_REPLY_TO`, `ORDER_NOTIFY_EMAILS`, `ADMIN_URL`,
 `CORS_ORIGINS`, `UPLOAD_DIR`, `PUBLIC_API_URL`.
 
 Web and admin: `NEXT_PUBLIC_API_URL` (needed at build time).
