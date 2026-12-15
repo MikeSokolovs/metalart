@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { z } from 'zod';
 import { config, isAdminEmail } from '../config';
+import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma.service';
 import type { SessionUser } from './auth.service';
 import { AdminGuard, CurrentUser } from './guards';
@@ -19,7 +20,10 @@ import { AdminGuard, CurrentUser } from './guards';
 @Controller('admin')
 @UseGuards(AdminGuard)
 export class UsersController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mail: MailService,
+  ) {}
 
   @Get('users')
   async users(@Query('q') q?: string) {
@@ -85,11 +89,15 @@ export class UsersController {
     const parsed = z.object({ email: z.email().max(200) }).safeParse(body);
     if (!parsed.success) throw new BadRequestException('Проверь email');
     const email = parsed.data.email.trim().toLowerCase();
+    const known =
+      isAdminEmail(email) || (await this.prisma.admin.count({ where: { email } })) > 0;
     await this.prisma.admin.upsert({
       where: { email },
       update: {},
       create: { email, addedBy: me.email },
     });
+    // The invitation goes out once, when the access is first granted.
+    if (!known) void this.mail.adminInvited(email, me.email);
     return this.admins();
   }
 

@@ -174,6 +174,24 @@ export class MailService {
     return `${TEXT[langOf(o)].footer} ${config.siteUrl}/${langOf(o)}#contact`;
   }
 
+  /** Tells a newly added admin where to sign in. */
+  adminInvited(email: string, addedBy: string) {
+    return this.send(
+      [email],
+      'Доступ в админку MetālaBilde',
+      layout({
+        title: 'Вам выдан доступ в админку',
+        lines: [
+          `Администратор ${addedBy} добавил вас в список администраторов MetālaBilde.`,
+          'Для входа откройте админку и войдите через Google под этим адресом.',
+        ],
+        rows: [['Аккаунт Google', email]],
+        button: config.adminUrl ? { label: 'Открыть админку', url: config.adminUrl } : undefined,
+        footer: 'Письмо отправлено автоматически. Не отвечайте на него.',
+      }),
+    );
+  }
+
   /** A question from the site's contact form. Replying answers the visitor. */
   contact(m: { name: string; email: string; message: string; locale: string }) {
     return this.send(

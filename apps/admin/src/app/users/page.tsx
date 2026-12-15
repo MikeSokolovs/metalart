@@ -99,7 +99,7 @@ export default function UsersPage() {
         <h2 className="cardTitle">Администраторы</h2>
         <p className="muted">
           Администратор входит через Google под указанным email, видит и обрабатывает заказы, меняет
-          цены и управляет этим списком.
+          цены и управляет этим списком. Новому администратору уходит письмо со ссылкой на админку.
         </p>
         <div className="tableCard">
           <table className="table">
