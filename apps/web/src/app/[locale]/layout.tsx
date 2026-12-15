@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       description: t.metaDescription,
       url: `/${locale}`,
       locale: { lv: 'lv_LV', ru: 'ru_RU', en: 'en_GB' }[locale],
-      images: [{ url: '/img/room-sofa.webp', width: 1600, height: 1073 }],
+      images: [{ url: '/img/unboxing.webp', width: 1600, height: 1073 }],
     },
   };
 }

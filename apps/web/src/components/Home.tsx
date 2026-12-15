@@ -492,6 +492,7 @@ export function Home() {
             <Link href={href('#delivery')}>{t.navDelivery}</Link>
             <Link href={href('#faq')}>{t.navFaq}</Link>
             <Link href={href('#contact')}>{t.navContact}</Link>
+            <Link href={href('/privacy')}>{t.navPrivacy}</Link>
           </nav>
           <span className="copy">
             © {new Date().getFullYear()} MetālaBilde · {t.footerMade}

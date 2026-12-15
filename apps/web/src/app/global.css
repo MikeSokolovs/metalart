@@ -514,6 +514,30 @@ main {
   margin-bottom: 28px;
 }
 
+.legal section {
+  margin-top: 32px;
+}
+.legal h2 {
+  font-size: clamp(19px, 2vw, 24px);
+  margin-bottom: 10px;
+}
+.legal p,
+.legal li {
+  line-height: 1.6;
+  color: var(--text);
+}
+.legal ul {
+  padding-left: 20px;
+  margin-bottom: 10px;
+  list-style: disc;
+}
+.legal li + li {
+  margin-top: 6px;
+}
+.legal .btn {
+  margin-top: 32px;
+}
+
 .card {
   background: var(--surface);
   border-radius: var(--radius);
