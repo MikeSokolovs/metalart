@@ -498,7 +498,7 @@ const en: Base = {
 // ── Strings added with the 2026-12 redesign (and safer replacements for a few
 // earlier product claims). Spread over the base dictionaries below. ──────────
 const ruX = {
-  metaTitle: 'MetalaBilde: фото на металле 30 × 40 см | Печать на алюминии в Латвии',
+  metaTitle: 'MetālaBilde: фото на металле 30 × 40 см | Печать на алюминии в Латвии',
   metaDescription:
     'Печать фотографий на алюминиевой панели 30 × 40 см. Яркий цвет, глянец, крепление в комплекте. Доставка Omniva: Латвия, Литва, Эстония, Европа.',
   menu: 'Меню',
@@ -571,7 +571,7 @@ const ruX = {
 };
 
 const lvX: typeof ruX = {
-  metaTitle: 'MetalaBilde: foto uz metāla 30 × 40 cm | Druka uz alumīnija Latvijā',
+  metaTitle: 'MetālaBilde: foto uz metāla 30 × 40 cm | Druka uz alumīnija Latvijā',
   metaDescription:
     'Fotogrāfiju druka uz 30 × 40 cm alumīnija paneļa. Spilgtas krāsas, spīdums, stiprinājums komplektā. Omniva piegāde: Latvija, Lietuva, Igaunija, Eiropa.',
   menu: 'Izvēlne',
@@ -644,7 +644,7 @@ const lvX: typeof ruX = {
 };
 
 const enX: typeof ruX = {
-  metaTitle: 'MetalaBilde: photo prints on metal, 30 × 40 cm | Made in Latvia',
+  metaTitle: 'MetālaBilde: photo prints on metal, 30 × 40 cm | Made in Latvia',
   metaDescription:
     'Photo printing on a 30 × 40 cm aluminium panel. Vivid colour, gloss, mount included. Omniva delivery: Latvia, Lithuania, Estonia, Europe.',
   menu: 'Menu',

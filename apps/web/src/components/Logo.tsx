@@ -3,8 +3,8 @@ export function Logo() {
     <span className="logo">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-mark.svg" alt="" width={30} height={30} />
-      <span className="logoWord" aria-label="MetalaBilde">
-        Metala<b>Bilde</b>
+      <span className="logoWord" aria-label="MetālaBilde">
+        Metāla<b>Bilde</b>
       </span>
     </span>
   );
