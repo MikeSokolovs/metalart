@@ -479,7 +479,7 @@ export function Home() {
             <Link href={href('#faq')}>{t.navFaq}</Link>
           </nav>
           <span className="copy">
-            © {new Date().getFullYear()} Metalabilde · {t.footerMade}
+            © {new Date().getFullYear()} MetalaBilde · {t.footerMade}
           </span>
         </div>
       </footer>

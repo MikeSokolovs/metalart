@@ -1,4 +1,4 @@
-# Metalabilde
+# MetalaBilde
 
 Photo prints on aluminium (30 × 40 cm): storefront, admin panel and API in one Nx monorepo.
 
