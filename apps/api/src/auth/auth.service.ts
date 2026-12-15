@@ -72,7 +72,7 @@ export class AuthService {
     const token = jwt.sign({ sub: user.id }, config.jwtSecret, {
       expiresIn: '30d',
     });
-    return { token, user: this.toSession(user) };
+    return { token, user: await this.toSession(user) };
   }
 
   async userFromToken(token: string): Promise<SessionUser | null> {
@@ -82,26 +82,28 @@ export class AuthService {
       const user = await this.prisma.user.findUnique({
         where: { id: decoded.sub },
       });
-      return user ? this.toSession(user) : null;
+      return user ? await this.toSession(user) : null;
     } catch {
       return null;
     }
   }
 
-  private toSession(user: {
+  private async toSession(user: {
     id: string;
     email: string;
     name: string | null;
     picture: string | null;
-  }): SessionUser {
+  }): Promise<SessionUser> {
+    const isAdmin =
+      isAdminEmail(user.email) ||
+      (await this.prisma.admin.count({ where: { email: user.email } })) > 0;
     return {
       id: user.id,
       email: user.email,
       name: user.name,
       picture: user.picture,
-      // Evaluated on every request, so removing an e-mail from ADMIN_EMAILS
-      // revokes access immediately.
-      isAdmin: isAdminEmail(user.email),
+      // Evaluated on every request, so removing an admin revokes access at once.
+      isAdmin,
     };
   }
 }

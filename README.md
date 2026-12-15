@@ -17,7 +17,7 @@ Photo prints on aluminium (30 × 40 cm): storefront, admin panel and API in one 
 - The API stores the original, the crop rectangle and a preview. The admin panel shows every order,
   lets you download the original or a print-ready crop, and change status, payment state,
   tracking number and prices.
-- Sign-in is Google only. Customers may sign in (optional) to see "My orders"; the admin panel
+- Sign-in is Google only. Admins are `ADMIN_EMAILS` plus those added in the admin panel (Users). Customers may sign in (optional) to see "My orders"; the admin panel
   requires a Google account listed in `ADMIN_EMAILS`.
 - Payment: Stripe Checkout. `POST /orders` returns `checkoutUrl`; the order turns `PAID` from the
   `POST /api/stripe/webhook` event or when the customer returns (`GET /orders/:id/payment`).

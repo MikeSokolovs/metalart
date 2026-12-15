@@ -534,3 +534,31 @@ code {
     display: none;
   }
 }
+
+/* Users page */
+.cardTitle {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.card > .tableCard {
+  margin: 16px 0;
+  border: 1px solid #40454d;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+.addAdmin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.addAdmin .field {
+  flex: 1 1 280px;
+  margin: 0;
+}
+.pageHead.sub {
+  margin-top: 32px;
+}
+.pageHead.sub h2 {
+  font-size: 20px;
+}

@@ -20,7 +20,7 @@ async function bootstrap() {
   app.enableCors({
     origin: config.corsOrigins.length ? config.corsOrigins : !config.isProd,
     allowedHeaders: ['Content-Type', 'Authorization'],
-    methods: ['GET', 'POST', 'PATCH', 'PUT', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
   });
   app.enableShutdownHooks();
   await app.listen(config.port, '::');

@@ -2,6 +2,7 @@ import { Controller, Get, Module } from '@nestjs/common';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { AdminGuard, AuthGuard, OptionalAuthGuard } from './auth/guards';
+import { UsersController } from './auth/users.controller';
 import { FilesController } from './files/files.controller';
 import { StorageService } from './files/storage.service';
 import { ContactController } from './mail/contact.controller';
@@ -34,6 +35,7 @@ class HealthController {
     AdminOrdersController,
     StripeController,
     ContactController,
+    UsersController,
     FilesController,
     OmnivaController,
   ],

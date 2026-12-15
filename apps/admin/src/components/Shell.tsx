@@ -48,8 +48,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <Logo />
           <h1>Нет доступа</h1>
           <p className="muted">
-            Аккаунт <b>{user.email}</b> не входит в список администраторов. Попроси владельца
-            добавить этот email в переменную <code>ADMIN_EMAILS</code>.
+            Аккаунт <b>{user.email}</b> не входит в список администраторов. Попроси
+            действующего администратора добавить этот email в разделе «Пользователи».
           </p>
           <button type="button" className="btn ghost" onClick={logout}>
             Войти под другим аккаунтом
@@ -69,6 +69,9 @@ export function Shell({ children }: { children: ReactNode }) {
           <nav className="nav">
             <Link href="/" className={pathname === '/' || pathname.startsWith('/orders') ? 'active' : ''}>
               Заказы
+            </Link>
+            <Link href="/users" className={pathname === '/users' ? 'active' : ''}>
+              Пользователи
             </Link>
             <Link href="/settings" className={pathname === '/settings' ? 'active' : ''}>
               Цены
