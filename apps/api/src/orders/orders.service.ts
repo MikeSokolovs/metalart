@@ -12,7 +12,7 @@ import sharp from 'sharp';
 import Stripe from 'stripe';
 import { z } from 'zod';
 import type { SessionUser } from '../auth/auth.service';
-import { config } from '../config';
+import { config, isAdminEmail, isNotifyEmail } from '../config';
 import { StorageService } from '../files/storage.service';
 import { InvoiceService, invoiceCode } from '../invoice/invoice.service';
 import { MailService } from '../mail/mail.service';
@@ -350,7 +350,24 @@ export class OrdersService {
     } catch (err) {
       this.log.warn(`Invoice for ${orderCode(order.number)} failed: ${err}`);
     }
-    await this.mail.orderPaid(order, invoice);
+    await this.mail.orderPaid(order, invoice, await this.shopRecipients());
+  }
+
+  /** The fixed addresses plus the admins who ticked order letters in the admin panel. */
+  private async shopRecipients() {
+    try {
+      const ticked = await this.settings.getOrderNotify();
+      if (!ticked.length) return config.notifyEmails;
+      const admins = await this.prisma.admin.findMany({ where: { email: { in: ticked } } });
+      const added = new Set(admins.map((a) => a.email));
+      const extra = ticked.filter(
+        (e) => !isNotifyEmail(e) && (isAdminEmail(e) || added.has(e)),
+      );
+      return [...config.notifyEmails, ...extra];
+    } catch (err) {
+      this.log.warn(`Order letter recipients not read: ${err}`);
+      return config.notifyEmails;
+    }
   }
 
   /** The invoice PDF of a paid order. Like the order itself, it is reached by its id. */

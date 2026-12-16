@@ -23,8 +23,8 @@ Photo prints on aluminium (30 × 40 cm): storefront, admin panel and API in one 
   `POST /api/stripe/webhook` event or when the customer returns (`GET /orders/:id/payment`).
   Without `STRIPE_SECRET_KEY` orders stay `UNPAID` and are paid by invoice.
 - Mail: Amazon SES (`apps/api/src/mail`). The customer gets "paid" and "shipped" letters in the
-  order's language; `ORDER_NOTIFY_EMAILS` (default `ADMIN_EMAILS`) hear about each paid order
-  and get the contact form messages (`POST /api/contact`, reply goes to the visitor).
+  order's language; `ORDER_NOTIFY_EMAILS` (default `ADMIN_EMAILS`) always hear about each paid order,
+  other admins when ticked in the admin panel (Users); the same variable gets the contact form messages (`POST /api/contact`, reply goes to the visitor).
 
 ## Local development
 

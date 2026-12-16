@@ -86,6 +86,23 @@ export class SettingsService {
     return seller;
   }
 
+  /** Admins who ticked "letters about orders". Being listed here grants no access. */
+  async getOrderNotify(): Promise<string[]> {
+    const row = await this.prisma.setting.findUnique({ where: { key: 'orderNotify' } });
+    const parsed = z.array(z.string()).safeParse(row?.value);
+    return parsed.success ? parsed.data : [];
+  }
+
+  async setOrderNotify(email: string, on: boolean) {
+    const rest = (await this.getOrderNotify()).filter((e) => e !== email);
+    const value = on ? [...rest, email] : rest;
+    await this.prisma.setting.upsert({
+      where: { key: 'orderNotify' },
+      update: { value },
+      create: { key: 'orderNotify', value },
+    });
+  }
+
   shippingFor(pricing: Pricing, country: string) {
     return isLockerCountry(country)
       ? pricing.shipping[country]

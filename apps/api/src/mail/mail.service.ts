@@ -245,7 +245,11 @@ export class MailService {
   }
 
   /** To the customer and to the shop, once the payment has arrived. */
-  async orderPaid(o: Order, invoice?: { filename: string; pdf: Buffer }) {
+  async orderPaid(
+    o: Order,
+    invoice?: { filename: string; pdf: Buffer },
+    shop: string[] = config.notifyEmails,
+  ) {
     const t = TEXT[langOf(o)];
     const code = orderCode(o.number);
     await Promise.all([
@@ -263,7 +267,7 @@ export class MailService {
         invoice,
       ),
       this.send(
-        config.notifyEmails,
+        shop,
         `Новый оплаченный заказ ${code} · ${money(o.totalCents)}`,
         layout({
           title: `Новый оплаченный заказ ${code}`,

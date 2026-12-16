@@ -4,15 +4,18 @@ import {
   Controller,
   Delete,
   Get,
+  NotFoundException,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { z } from 'zod';
-import { config, isAdminEmail } from '../config';
+import { config, isAdminEmail, isNotifyEmail } from '../config';
 import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma.service';
+import { SettingsService } from '../settings/settings.service';
 import type { SessionUser } from './auth.service';
 import { AdminGuard, CurrentUser } from './guards';
 
@@ -23,6 +26,7 @@ export class UsersController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
+    private readonly settings: SettingsService,
   ) {}
 
   @Get('users')
@@ -68,6 +72,7 @@ export class UsersController {
       where: { email: { in: emails } },
       select: { email: true, name: true },
     });
+    const notify = await this.settings.getOrderNotify();
     const nameOf = new Map(users.map((u) => [u.email, u.name]));
     return emails.map((email) => {
       const row = added.find((a) => a.email === email);
@@ -78,6 +83,9 @@ export class UsersController {
         signedIn: nameOf.has(email),
         // Admins from the ADMIN_EMAILS variable cannot be removed here.
         fixed: isAdminEmail(email),
+        notifyOrders: notify.includes(email) || isNotifyEmail(email),
+        // Addresses from ORDER_NOTIFY_EMAILS always get the letters.
+        notifyFixed: isNotifyEmail(email),
         addedBy: row?.addedBy ?? null,
         createdAt: row?.createdAt ?? null,
       };
@@ -101,6 +109,24 @@ export class UsersController {
     return this.admins();
   }
 
+  /** Addresses that get order letters by server settings, whatever is ticked here. */
+  @Get('order-notify')
+  orderNotify() {
+    return { always: config.notifyEmails };
+  }
+
+  @Patch('admins/:email')
+  async update(@Param('email') raw: string, @Body() body: unknown) {
+    const parsed = z.object({ notifyOrders: z.boolean() }).safeParse(body);
+    if (!parsed.success) throw new BadRequestException('Неверные данные');
+    const email = raw.trim().toLowerCase();
+    if (!isAdminEmail(email) && !(await this.prisma.admin.count({ where: { email } }))) {
+      throw new NotFoundException('Такого администратора нет');
+    }
+    await this.settings.setOrderNotify(email, parsed.data.notifyOrders);
+    return this.admins();
+  }
+
   @Delete('admins/:email')
   async remove(@Param('email') raw: string, @CurrentUser() me: SessionUser) {
     const email = raw.trim().toLowerCase();
@@ -109,6 +135,7 @@ export class UsersController {
     }
     if (email === me.email) throw new BadRequestException('Нельзя снять доступ у себя');
     await this.prisma.admin.deleteMany({ where: { email } });
+    await this.settings.setOrderNotify(email, false);
     return this.admins();
   }
 }

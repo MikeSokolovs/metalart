@@ -9,6 +9,8 @@ interface AdminRow {
   name: string | null;
   signedIn: boolean;
   fixed: boolean;
+  notifyOrders: boolean;
+  notifyFixed: boolean;
   addedBy: string | null;
   createdAt: string | null;
 }
@@ -30,6 +32,7 @@ export default function UsersPage() {
   const { token, user } = useSession();
   const [admins, setAdmins] = useState<AdminRow[] | null>(null);
   const [users, setUsers] = useState<{ total: number; items: UserRow[] } | null>(null);
+  const [always, setAlways] = useState<string[]>([]);
   const [email, setEmail] = useState('');
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
@@ -46,6 +49,9 @@ export default function UsersPage() {
   useEffect(() => {
     api<AdminRow[]>('/admin/admins', { token })
       .then(setAdmins)
+      .catch((e: Error) => setError(e.message));
+    api<{ always: string[] }>('/admin/order-notify', { token })
+      .then((r) => setAlways(r.always))
       .catch((e: Error) => setError(e.message));
   }, [token]);
 
@@ -81,6 +87,15 @@ export default function UsersPage() {
   const grant = (value: string) =>
     change(() => api<AdminRow[]>('/admin/admins', { token, body: { email: value } }));
 
+  const notify = (value: string, on: boolean) =>
+    change(() =>
+      api<AdminRow[]>(`/admin/admins/${encodeURIComponent(value)}`, {
+        token,
+        method: 'PATCH',
+        body: { notifyOrders: on },
+      }),
+    );
+
   const revoke = (value: string) => {
     if (!window.confirm(`Снять доступ администратора у ${value}?`)) return;
     void change(() =>
@@ -108,6 +123,7 @@ export default function UsersPage() {
                 <th>Email</th>
                 <th>Имя</th>
                 <th>Добавлен</th>
+                <th>Письма о заказах</th>
                 <th />
               </tr>
             </thead>
@@ -124,6 +140,20 @@ export default function UsersPage() {
                       ? 'в настройках сервера'
                       : `${a.createdAt ? date(a.createdAt) : ''}${a.addedBy ? ` · ${a.addedBy}` : ''}`}
                   </td>
+                  <td>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={a.notifyOrders}
+                        disabled={busy || a.notifyFixed}
+                        onChange={(e) => void notify(a.email, e.target.checked)}
+                        aria-label={`Письма о заказах для ${a.email}`}
+                      />
+                      <span className="muted small">
+                        {a.notifyFixed ? 'всегда' : a.notifyOrders ? 'получает' : 'не получает'}
+                      </span>
+                    </label>
+                  </td>
                   <td className="right">
                     {!a.fixed && a.email !== user?.email && (
                       <button type="button" className="btn ghost small" disabled={busy} onClick={() => revoke(a.email)}>
@@ -136,6 +166,11 @@ export default function UsersPage() {
             </tbody>
           </table>
         </div>
+        <p className="muted small notifyNote">
+          Письмо приходит, когда заказ оплачен.
+          {always.length > 0 &&
+            ` Независимо от галочек его всегда получает ${always.join(', ')}: адрес задан в настройках сервера, туда же приходят вопросы с сайта.`}
+        </p>
         <form className="addAdmin" onSubmit={add}>
           <label className="field">
             <span>Email нового администратора (аккаунт Google)</span>

@@ -33,7 +33,10 @@ export const config = {
   sesAccessKeyId: process.env.SES_ACCESS_KEY_ID ?? '',
   sesSecretAccessKey: process.env.SES_SECRET_ACCESS_KEY ?? '',
   mailFrom: process.env.MAIL_FROM ?? 'MetālaBilde <no-reply@metalabilde.lv>',
-  /** Who gets paid-order notices and contact form messages. Defaults to the admins. */
+  /**
+   * Who always gets paid-order notices and contact form messages. Defaults to the admins.
+   * Other admins can subscribe to order notices in the admin panel.
+   */
   notifyEmails: list(process.env.ORDER_NOTIFY_EMAILS ?? process.env.ADMIN_EMAILS),
   adminUrl: (process.env.ADMIN_URL ?? '').replace(/\/$/, ''),
   // Never honoured in production, whatever the env says.
@@ -49,3 +52,6 @@ export const config = {
 
 export const isAdminEmail = (email: string) =>
   config.adminEmails.includes(email.toLowerCase());
+
+export const isNotifyEmail = (email: string) =>
+  config.notifyEmails.some((e) => e.toLowerCase() === email.toLowerCase());
