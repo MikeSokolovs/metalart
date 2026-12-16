@@ -15,6 +15,13 @@ const nextConfig = {
       permanent: false,
     });
     return [
+      // One canonical address: metalabilde.lv always leads to www.
+      {
+        source: '/:path*',
+        has: [{ type: /** @type {const} */ ('host'), value: 'metalabilde.lv' }],
+        destination: 'https://www.metalabilde.lv/:path*',
+        permanent: true,
+      },
       // Every language lives at its own URL (/lv, /ru, /en). The bare domain
       // sends visitors to their browser language, Latvian by default.
       byBrowserLanguage('ru'),
