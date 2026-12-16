@@ -5,8 +5,9 @@ snapshots: a dump can be downloaded, restored next to production, and read table
 
 - **What runs:** [`backup.sh`](./backup.sh) wakes the database, runs `pg_dump`
   (custom format), uploads `daily/pg_<UTC time>.dump`, removes dumps older than 30 days.
-- **Where:** Railway service `db-backup`, root directory `/ops/db-backup`, config
-  `/ops/db-backup/railway.json`. Schedule: every day at 02:00 UTC.
+- **Where:** Railway service `db-backup`: root directory `/ops/db-backup`, cron
+  `0 2 * * *` (UTC), restart policy "never", watch path `/ops/db-backup/**`. These are
+  set in the service settings on Railway; config files in the repo are deprecated there.
 - **Bucket:** `db-backups` (region `ams`).
 - **Not included:** customers' photos. They are files on the `api` volume, not in Postgres.
 
