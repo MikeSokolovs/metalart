@@ -28,6 +28,66 @@ const date = (d: Date) =>
     timeZone: 'Europe/Riga',
   }).format(d);
 
+/** Translations printed next to the Latvian text, which always stays: the seller's books need it. */
+const TEXT: Record<string, Record<string, string>> = {
+  ru: {
+    'Rēķins Nr.': 'Счёт №',
+    Datums: 'Дата',
+    Pasūtījums: 'Заказ',
+    Pārdevējs: 'Продавец',
+    Pircējs: 'Покупатель',
+    'Reģ. Nr.': 'Рег. №',
+    'PVN Nr.': 'НДС №',
+    'Nav PVN maksātājs': 'Не плательщик НДС',
+    Konts: 'Счёт',
+    Piegāde: 'Доставка',
+    'Saņemšana uz vietas': 'Самовывоз',
+    Nosaukums: 'Наименование',
+    'Daudz.': 'Кол-во',
+    Cena: 'Цена',
+    Summa: 'Сумма',
+    'Foto uz metāla 30 × 40 cm': 'Фото на металле 30 × 40 см',
+    'Foto uz metāla 30 × 40 cm ar LED apgaismojumu': 'Фото на металле 30 × 40 см с LED-подсветкой',
+    'Piegāde: Omniva pakomāts': 'Доставка: пакомат Omniva',
+    'Piegāde: kurjers': 'Доставка: курьер',
+    'Summa bez PVN': 'Сумма без НДС',
+    PVN: 'НДС',
+    'Kopā apmaksai': 'Итого к оплате',
+    Apmaksāts: 'Оплачено',
+    'Apmaksāts ar maksājumu karti': 'Оплачено картой',
+    'Rēķins sagatavots elektroniski un ir derīgs bez paraksta.':
+      'Счёт подготовлен в электронном виде и действителен без подписи.',
+  },
+  en: {
+    'Rēķins Nr.': 'Invoice No.',
+    Datums: 'Date',
+    Pasūtījums: 'Order',
+    Pārdevējs: 'Seller',
+    Pircējs: 'Buyer',
+    'Reģ. Nr.': 'Reg. No.',
+    'PVN Nr.': 'VAT No.',
+    'Nav PVN maksātājs': 'Not VAT registered',
+    Konts: 'Account',
+    Piegāde: 'Delivery',
+    'Saņemšana uz vietas': 'Pickup',
+    Nosaukums: 'Description',
+    'Daudz.': 'Qty',
+    Cena: 'Price',
+    Summa: 'Amount',
+    'Foto uz metāla 30 × 40 cm': 'Photo on metal 30 × 40 cm',
+    'Foto uz metāla 30 × 40 cm ar LED apgaismojumu': 'Photo on metal 30 × 40 cm with LED backlight',
+    'Piegāde: Omniva pakomāts': 'Delivery: Omniva parcel locker',
+    'Piegāde: kurjers': 'Delivery: courier',
+    'Summa bez PVN': 'Amount excl. VAT',
+    PVN: 'VAT',
+    'Kopā apmaksai': 'Total due',
+    Apmaksāts: 'Paid',
+    'Apmaksāts ar maksājumu karti': 'Paid by card',
+    'Rēķins sagatavots elektroniski un ir derīgs bez paraksta.':
+      'This invoice was prepared electronically and is valid without a signature.',
+  },
+};
+
 const COUNTRY: Record<string, string> = { LV: 'Latvija', LT: 'Lietuva', EE: 'Igaunija' };
 
 export interface Invoice {
@@ -35,7 +95,7 @@ export interface Invoice {
   pdf: Buffer;
 }
 
-/** The invoice (rēķins) for a paid order, in Latvian, as a PDF. */
+/** The invoice (rēķins) for a paid order, as a PDF: in Latvian, plus the language the customer ordered in. */
 @Injectable()
 export class InvoiceService {
   constructor(
@@ -75,6 +135,9 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
     doc.registerFont('r', FONT).registerFont('b', FONT_BOLD);
     doc.info.Title = `Rēķins ${invoiceCode(no)}`;
 
+    const other = (lv: string) => TEXT[o.locale]?.[lv];
+    const both = (lv: string) => (other(lv) ? `${lv} / ${other(lv)}` : lv);
+
     const left = 50;
     const right = 545;
     const width = right - left;
@@ -84,10 +147,10 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
 
     doc.font('b').fontSize(18).fillColor(ink).text('Metāla', left, 50, { continued: true });
     doc.fillColor('#e2562f').text('Bilde');
-    doc.font('b').fontSize(20).fillColor(ink).text(`Rēķins Nr. ${invoiceCode(no)}`, left, 92);
+    doc.font('b').fontSize(20).fillColor(ink).text(`${both('Rēķins Nr.')} ${invoiceCode(no)}`, left, 92);
     doc.font('r').fontSize(10).fillColor(muted);
-    doc.text(`Datums: ${date(paidAt)}`, left, 122);
-    doc.text(`Pasūtījums: ${orderCode(o.number)}`, left, 137);
+    doc.text(`${both('Datums')}: ${date(paidAt)}`, left, 122);
+    doc.text(`${both('Pasūtījums')}: ${orderCode(o.number)}`, left, 137);
 
     // Seller and buyer side by side.
     const colW = width / 2 - 12;
@@ -102,13 +165,13 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
       return cy;
     };
     const sellerEnd = block(
-      'Pārdevējs',
+      both('Pārdevējs'),
       [
         seller.name,
-        seller.regNo && `Reģ. Nr. ${seller.regNo}`,
-        seller.vatNo ? `PVN Nr. ${seller.vatNo}` : 'Nav PVN maksātājs',
+        seller.regNo && `${both('Reģ. Nr.')} ${seller.regNo}`,
+        seller.vatNo ? `${both('PVN Nr.')} ${seller.vatNo}` : both('Nav PVN maksātājs'),
         seller.address,
-        seller.iban && `Konts: ${seller.iban}`,
+        seller.iban && `${both('Konts')}: ${seller.iban}`,
       ],
       left,
       175,
@@ -117,8 +180,15 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
       o.lockerName ??
       [o.street, o.city, o.postcode, COUNTRY[o.country] ?? o.country].filter(Boolean).join(', ');
     const buyerEnd = block(
-      'Pircējs',
-      [o.customerName, o.email, o.phone, o.deliveryMethod === 'PICKUP' ? 'Saņemšana uz vietas' : `Piegāde: ${address}`],
+      both('Pircējs'),
+      [
+        o.customerName,
+        o.email,
+        o.phone,
+        o.deliveryMethod === 'PICKUP'
+          ? both('Saņemšana uz vietas')
+          : `${both('Piegāde')}: ${address}`,
+      ],
       left + colW + 24,
       175,
     );
@@ -128,10 +198,19 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
     const cols = { name: left, qty: 330, price: 385, sum: 465 };
     const numW = right - cols.sum;
     doc.font('b').fontSize(9).fillColor(muted);
-    doc.text('NOSAUKUMS', cols.name, y);
-    doc.text('DAUDZ.', cols.qty, y, { width: 45, align: 'right' });
-    doc.text('CENA', cols.price, y, { width: 70, align: 'right' });
-    doc.text('SUMMA', cols.sum, y, { width: numW, align: 'right' });
+    const header = (of: (lv: string) => string) => {
+      doc.text(of('Nosaukums').toUpperCase(), cols.name, y);
+      doc.text(of('Daudz.').toUpperCase(), cols.qty - 10, y, { width: 55, align: 'right' });
+      doc.text(of('Cena').toUpperCase(), cols.price, y, { width: 70, align: 'right' });
+      doc.text(of('Summa').toUpperCase(), cols.sum, y, { width: numW, align: 'right' });
+    };
+    header((lv) => lv);
+    if (TEXT[o.locale]) {
+      // The columns are too narrow for "one / other", so the translation goes below.
+      y += 13;
+      doc.font('r').fontSize(8);
+      header((lv) => other(lv) ?? lv);
+    }
     y += 16;
     doc.moveTo(left, y).lineTo(right, y).strokeColor('#cfc7b6').lineWidth(1).stroke();
     y += 10;
@@ -154,7 +233,7 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
     ];
     doc.font('r').fontSize(10.5).fillColor(ink);
     for (const [name, cents] of items) {
-      doc.text(name, cols.name, y, { width: cols.qty - cols.name - 10 });
+      doc.text([name, other(name)].filter(Boolean).join('\n'), cols.name, y, { width: cols.qty - cols.name - 10 });
       const rowEnd = doc.y;
       doc.text('1', cols.qty, y, { width: 45, align: 'right' });
       doc.text(money(cents), cols.price, y, { width: 70, align: 'right' });
@@ -167,7 +246,7 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
     // Totals.
     const total = (label: string, value: string, bold = false) => {
       doc.font(bold ? 'b' : 'r').fontSize(bold ? 12 : 10.5).fillColor(ink);
-      doc.text(label, cols.qty - 60, y, { width: cols.sum - cols.qty + 50, align: 'right' });
+      doc.text(label, left, y, { width: cols.sum - left - 10, align: 'right' });
       doc.text(value, cols.sum, y, { width: numW, align: 'right' });
       y += bold ? 22 : 17;
     };
@@ -175,21 +254,22 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
     if (seller.vatNo) {
       // Prices on the site include VAT.
       const vat = Math.round((o.totalCents * VAT_RATE) / (100 + VAT_RATE));
-      total('Summa bez PVN', money(o.totalCents - vat));
-      total(`PVN ${VAT_RATE}%`, money(vat));
+      total(both('Summa bez PVN'), money(o.totalCents - vat));
+      total(`${both('PVN')} ${VAT_RATE}%`, money(vat));
     }
-    total('Kopā apmaksai', money(o.totalCents), true);
+    total(both('Kopā apmaksai'), money(o.totalCents), true);
 
     y += 14;
     doc.font('r').fontSize(10.5).fillColor(ink);
     doc.text(
-      `Apmaksāts ${date(paidAt)}${o.stripeSessionId ? ' ar maksājumu karti' : ''}.`,
+      `${both(o.stripeSessionId ? 'Apmaksāts ar maksājumu karti' : 'Apmaksāts')}: ${date(paidAt)}`,
       left,
       y,
       { width },
     );
     doc.font('r').fontSize(9).fillColor(muted);
-    doc.text('Rēķins sagatavots elektroniski un ir derīgs bez paraksta.', left, doc.y + 10, { width });
+    const note = 'Rēķins sagatavots elektroniski un ir derīgs bez paraksta.';
+    doc.text([note, other(note)].filter(Boolean).join('\n'), left, doc.y + 10, { width });
     doc.end();
   });
 }
