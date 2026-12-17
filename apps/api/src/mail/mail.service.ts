@@ -2,6 +2,7 @@ import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { Injectable, Logger } from '@nestjs/common';
 import type { Order } from '@prisma/client';
 import { config } from '../config';
+import { maskLog } from '../logs/log.util';
 import { orderCode } from '../orders/order.util';
 
 type Lang = 'lv' | 'ru' | 'en';
@@ -180,6 +181,8 @@ export class MailService {
     attachment?: { filename: string; pdf: Buffer },
   ) {
     if (!this.ses || to.length === 0) return false;
+    // The subject of a contact letter holds the visitor's name.
+    const what = maskLog(`"${subject.replace(/^(Вопрос с сайта).*/, '$1')}" to ${to.join(', ')}`);
     try {
       await this.ses.send(
         new SendEmailCommand({
@@ -208,9 +211,10 @@ export class MailService {
           },
         }),
       );
+      this.log.log(`Sent ${what}${attachment ? ` with ${attachment.filename}` : ''}`);
       return true;
     } catch (err) {
-      this.log.warn(`"${subject}" not sent: ${(err as Error).message}`);
+      this.log.warn(`Not sent ${what}: ${maskLog((err as Error).message)}`);
       return false;
     }
   }

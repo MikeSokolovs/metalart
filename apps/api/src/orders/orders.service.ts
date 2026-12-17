@@ -249,6 +249,10 @@ export class OrdersService {
       throw err;
     }
 
+    this.log.log(
+      `Order ${orderCode(created.number)} created: ${created.deliveryMethod} ${created.country}, ${created.locale}, ${created.led ? 'LED, ' : ''}${photoWidth}x${photoHeight} ${meta.format}, ${(file.size / 1024 / 1024).toFixed(1)} MB, total ${(created.totalCents / 100).toFixed(2)} EUR`,
+    );
+
     // The order is safe in the database. A payment hiccup must not lose it:
     // the customer can pay later from the confirmation or "My orders".
     let checkoutUrl: string | null = null;
@@ -297,6 +301,7 @@ export class OrdersService {
       where: { id: order.id },
       data: { stripeSessionId: session.id },
     });
+    this.log.log(`Order ${orderCode(order.number)} payment page opened`);
     return session.url;
   }
 
@@ -488,6 +493,11 @@ export class OrdersService {
       data.paidAt = new Date();
     }
     const updated = await this.prisma.order.update({ where: { id }, data });
+    if (updated.status !== exists.status || updated.paymentStatus !== exists.paymentStatus) {
+      this.log.log(
+        `Order ${orderCode(updated.number)} changed in admin: ${exists.status}/${exists.paymentStatus} -> ${updated.status}/${updated.paymentStatus}`,
+      );
+    }
     if (updated.status === 'SHIPPED' && exists.status !== 'SHIPPED') {
       void this.sendShipped(updated);
     }

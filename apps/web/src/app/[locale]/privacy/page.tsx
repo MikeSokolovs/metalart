@@ -26,6 +26,7 @@ const DOCS: Record<Locale, Doc> = {
           'Google konta dati, ja piesakāties ar Google: vārds, e-pasts, profila attēls. Parolei mēs nepiekļūstam.',
           'Maksājuma statuss. Kartes datus apstrādā Stripe. Mēs tos neredzam un neglabājam.',
           'Saziņas formā ievadītie dati: vārds, e-pasts, ziņas teksts.',
+          'Tehniskie žurnāli: atvērtās lapas, pārlūka veids, pasūtījuma soļi un kļūdas. Vārds un kontakti tajos netiek ierakstīti.',
         ],
       },
       {
@@ -33,6 +34,7 @@ const DOCS: Record<Locale, Doc> = {
         ul: [
           'Pasūtījuma izpilde, izgatavošana un piegāde: līguma izpilde.',
           'Atbildes uz jautājumiem: leģitīmā interese.',
+          'Vietnes darbības uzraudzība un kļūdu novēršana: leģitīmā interese.',
           'Grāmatvedība: juridisks pienākums.',
         ],
         p: ['Dati netiek izmantoti reklāmai un netiek pārdoti.'],
@@ -88,6 +90,7 @@ const DOCS: Record<Locale, Doc> = {
           'Данные аккаунта Google при входе через Google: имя, email, изображение профиля. Доступа к паролю нет.',
           'Статус оплаты. Данные карты обрабатывает Stripe. Мы их не видим и не храним.',
           'Данные формы связи: имя, email, текст сообщения.',
+          'Технические журналы: открытые страницы, тип браузера, шаги заказа и ошибки. Имя и контакты в них не записываются.',
         ],
       },
       {
@@ -95,6 +98,7 @@ const DOCS: Record<Locale, Doc> = {
         ul: [
           'Выполнение заказа, изготовление и доставка: исполнение договора.',
           'Ответы на вопросы: законный интерес.',
+          'Контроль работы сайта и устранение ошибок: законный интерес.',
           'Бухгалтерский учёт: требование закона.',
         ],
         p: ['Данные не используются для рекламы и не продаются.'],
@@ -150,6 +154,7 @@ const DOCS: Record<Locale, Doc> = {
           'Google account data when you sign in with Google: name, email, profile picture. We have no access to the password.',
           'Payment status. Card data is processed by Stripe. We do not see or store it.',
           'Contact form data: name, email, message text.',
+          'Technical logs: pages opened, browser type, order steps and errors. Names and contact details are not recorded in them.',
         ],
       },
       {
@@ -157,6 +162,7 @@ const DOCS: Record<Locale, Doc> = {
         ul: [
           'Order fulfilment, production and delivery: performance of a contract.',
           'Answers to questions: legitimate interest.',
+          'Monitoring the site and fixing errors: legitimate interest.',
           'Accounting: legal obligation.',
         ],
         p: ['Data is not used for advertising and is not sold.'],

@@ -11,6 +11,7 @@ import {
   upload,
 } from '../lib/api';
 import { heicToJpeg, isHeic, isIos } from '../lib/heic';
+import { errorText, logEvent } from '../lib/log';
 import { track } from './Analytics';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
@@ -82,6 +83,10 @@ export function OrderBuilder() {
     api<CustomerOrder>(`/orders/${encodeURIComponent(id)}/payment`)
       .then((order) => {
         setDone(order);
+        logEvent(params.has('paid') ? 'back_paid' : 'back_unpaid', {
+          code: order.code,
+          payment: order.paymentStatus,
+        });
         if (params.has('paid') && order.paymentStatus === 'PAID') {
           track('purchase', {
             transaction_id: order.code,
@@ -155,6 +160,9 @@ export function OrderBuilder() {
     if (!picked) return;
     const id = ++pickId.current;
     let file = picked;
+    const mb = Math.round((picked.size / 1024 / 1024) * 100) / 100;
+    const reject = (reason: string) =>
+      logEvent('photo_rejected', { reason, type: picked.type || 'unknown', mb });
     setError('');
     setConverting(false);
     if (file.size <= config.maxPhotoBytes && (await isHeic(file).catch(() => false))) {
@@ -162,7 +170,18 @@ export function OrderBuilder() {
       setRejection(null);
       setConverting(true);
       // On failure the HEIC itself goes on and is refused as an unsupported type.
-      file = await heicToJpeg(file).catch(() => picked);
+      const started = Date.now();
+      file = await heicToJpeg(file).catch((e) => {
+        logEvent('heic_failed', { mb, text: errorText(e) });
+        return picked;
+      });
+      if (file !== picked) {
+        logEvent('heic_converted', {
+          mb,
+          jpegMb: Math.round((file.size / 1024 / 1024) * 100) / 100,
+          ms: Date.now() - started,
+        });
+      }
       if (id !== pickId.current) return;
       setConverting(false);
     }
@@ -170,16 +189,19 @@ export function OrderBuilder() {
     if (!ACCEPT.includes(file.type)) {
       setPhoto(null);
       setRejection({ kind: 'type' });
+      reject('type');
       return;
     }
     if (file.size > config.maxPhotoBytes) {
       setPhoto(null);
       setRejection({ kind: 'big' });
+      reject('big');
       return;
     }
     if (file.size < config.minPhotoBytes) {
       setPhoto(null);
       setRejection({ kind: 'small', file });
+      reject('small');
       return;
     }
     const url = URL.createObjectURL(file);
@@ -189,10 +211,12 @@ export function OrderBuilder() {
       setOrientation(natural.w > natural.h ? 'LANDSCAPE' : 'PORTRAIT');
       setView(CENTER);
       setPhoto({ file, url, natural });
+      logEvent('photo_ready', { type: picked.type || 'unknown', mb, size: `${natural.w}x${natural.h}` });
     } catch {
       URL.revokeObjectURL(url);
       setPhoto(null);
       setRejection({ kind: 'type' });
+      reject('unreadable');
     }
   }
 
@@ -238,11 +262,14 @@ export function OrderBuilder() {
     form.append('photo', photo.file);
 
     setProgress(0);
+    const started = Date.now();
+    logEvent('order_submit', { mb: Math.round((photo.file.size / 1024 / 1024) * 100) / 100, country, pickup: isPickup, led });
     try {
       const order = await upload<CreatedOrder>('/orders', form, {
         token,
         onProgress: setProgress,
       });
+      logEvent('order_sent', { code: order.code, ms: Date.now() - started });
       if (order.checkoutUrl) {
         // Keep the button busy until the browser leaves for the payment page.
         window.location.assign(order.checkoutUrl);
@@ -254,6 +281,11 @@ export function OrderBuilder() {
       topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
       const err = e as ApiError;
+      logEvent('order_failed', {
+        code: err.code ?? errorText(e),
+        status: err.status ?? 0,
+        ms: Date.now() - started,
+      });
       if (err.code === 'PHOTO_TOO_SMALL') {
         setRejection({ kind: 'small', file: photo.file });
         setPhoto(null);

@@ -6,6 +6,7 @@ import { UsersController } from './auth/users.controller';
 import { FilesController } from './files/files.controller';
 import { StorageService } from './files/storage.service';
 import { InvoiceService } from './invoice/invoice.service';
+import { ClientLogController } from './logs/client-log.controller';
 import { ContactController } from './mail/contact.controller';
 import { MailService } from './mail/mail.service';
 import { OmnivaController } from './omniva/omniva.controller';
@@ -36,6 +37,7 @@ class HealthController {
     AdminOrdersController,
     StripeController,
     ContactController,
+    ClientLogController,
     UsersController,
     FilesController,
     OmnivaController,
