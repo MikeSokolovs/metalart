@@ -83,6 +83,71 @@ function SellerCard() {
   );
 }
 
+function PickupCard() {
+  const { token } = useSession();
+  const [address, setAddress] = useState<string | null>(null);
+  const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api<{ pickupAddress: string }>('/config')
+      .then((c) => setAddress(c.pickupAddress))
+      .catch((e: Error) => setError(e.message));
+  }, []);
+
+  async function save() {
+    setError('');
+    setState('saving');
+    try {
+      const saved = await api<{ address: string }>('/admin/settings/pickup', {
+        method: 'PUT',
+        token,
+        body: { address },
+      });
+      setAddress(saved.address);
+      setState('saved');
+    } catch (e) {
+      setError((e as Error).message);
+      setState('idle');
+    }
+  }
+
+  return (
+    <section className="card narrow sellerCard">
+      <h2 className="cardTitle">Самовывоз</h2>
+      <p className="muted">
+        Адрес и время выдачи видны на сайте и в письмах клиенту. Если поле пустое, клиент увидит,
+        что место и время согласуете по телефону или email.
+      </p>
+      {address !== null && (
+        <label className="field">
+          <span>Адрес и время выдачи</span>
+          <input
+            value={address}
+            maxLength={300}
+            onChange={(e) => {
+              setAddress(e.target.value);
+              setState('idle');
+            }}
+          />
+        </label>
+      )}
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
+        <button
+          type="button"
+          className="btn"
+          onClick={save}
+          disabled={address === null || state === 'saving'}
+        >
+          {state === 'saving' ? 'Сохраняем…' : 'Сохранить'}
+        </button>
+        {state === 'saved' && <span className="ok">Сохранено</span>}
+      </div>
+    </section>
+  );
+}
+
 export default function SettingsPage() {
   const { token, config } = useSession();
   const [values, setValues] = useState<Record<Key, string> | null>(null);
@@ -169,6 +234,7 @@ export default function SettingsPage() {
           {state === 'saved' && <span className="ok">Сохранено</span>}
         </div>
       </section>
+      <PickupCard />
       <SellerCard />
     </>
   );

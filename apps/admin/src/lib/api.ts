@@ -78,7 +78,7 @@ export interface AdminOrder {
   led: boolean;
   cropPixels: { left: number; top: number; width: number; height: number };
   country: string;
-  deliveryMethod: 'OMNIVA_LOCKER' | 'ADDRESS';
+  deliveryMethod: 'OMNIVA_LOCKER' | 'ADDRESS' | 'PICKUP';
   lockerName: string | null;
   city: string | null;
   street: string | null;
@@ -116,6 +116,10 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   COMPLETED: 'Выполнен',
   CANCELLED: 'Отменён',
 };
+
+/** A picked-up order is not shipped: the same step means it is waiting for the customer. */
+export const statusLabel = (s: OrderStatus, o: Pick<AdminOrder, 'deliveryMethod'>) =>
+  s === 'SHIPPED' && o.deliveryMethod === 'PICKUP' ? 'Готов к выдаче' : STATUS_LABEL[s];
 
 export const PAYMENT_LABEL: Record<PaymentStatus, string> = {
   UNPAID: 'Не оплачен',

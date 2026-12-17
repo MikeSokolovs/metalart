@@ -407,6 +407,10 @@ export function Home() {
                     <b>{money(pricing.shipping[c])}</b>
                   </li>
                 ))}
+                <li>
+                  <span>{t.shipPickup}, Latvija</span>
+                  <b>{t.free}</b>
+                </li>
               </ul>
             </Reveal>
             <Reveal className="card" delay={90}>

@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { AdminGuard } from '../auth/guards';
 import { config } from '../config';
-import { SettingsService, pricingSchema, sellerSchema } from './settings.service';
+import { SettingsService, pickupSchema, pricingSchema, sellerSchema } from './settings.service';
 
 @Controller()
 export class SettingsController {
@@ -24,6 +24,7 @@ export class SettingsController {
       googleClientId: config.googleClientId,
       devLogin: config.devLogin,
       pricing: await this.settings.getPricing(),
+      pickupAddress: await this.settings.getPickupAddress(),
       minPhotoBytes: config.minPhotoBytes,
       maxPhotoBytes: config.maxPhotoBytes,
       recommendedShortSide: config.recommendedShortSide,
@@ -37,6 +38,14 @@ export class SettingsController {
     const parsed = pricingSchema.safeParse(body);
     if (!parsed.success) throw new BadRequestException('Invalid pricing');
     return this.settings.setPricing(parsed.data);
+  }
+
+  @Put('admin/settings/pickup')
+  @UseGuards(AdminGuard)
+  updatePickup(@Body() body: unknown) {
+    const parsed = pickupSchema.safeParse(body);
+    if (!parsed.success) throw new BadRequestException('Invalid pickup address');
+    return this.settings.setPickupAddress(parsed.data.address);
   }
 
   @Get('admin/settings/seller')

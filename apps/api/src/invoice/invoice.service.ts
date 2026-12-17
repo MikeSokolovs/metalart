@@ -118,7 +118,7 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
       [o.street, o.city, o.postcode, COUNTRY[o.country] ?? o.country].filter(Boolean).join(', ');
     const buyerEnd = block(
       'Pircējs',
-      [o.customerName, o.email, o.phone, `Piegāde: ${address}`],
+      [o.customerName, o.email, o.phone, o.deliveryMethod === 'PICKUP' ? 'Saņemšana uz vietas' : `Piegāde: ${address}`],
       left + colW + 24,
       175,
     );
@@ -143,7 +143,14 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
           : 'Foto uz metāla 30 × 40 cm',
         o.priceCents,
       ],
-      [o.deliveryMethod === 'OMNIVA_LOCKER' ? 'Piegāde: Omniva pakomāts' : 'Piegāde: kurjers', o.shippingCents],
+      [
+        {
+          OMNIVA_LOCKER: 'Piegāde: Omniva pakomāts',
+          ADDRESS: 'Piegāde: kurjers',
+          PICKUP: 'Saņemšana uz vietas',
+        }[o.deliveryMethod],
+        o.shippingCents,
+      ],
     ];
     doc.font('r').fontSize(10.5).fillColor(ink);
     for (const [name, cents] of items) {

@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { GoogleSignIn } from '../../../components/GoogleSignIn';
-import { CustomerOrder, api } from '../../../lib/api';
+import { CustomerOrder, OrderStatus, api } from '../../../lib/api';
 import { useI18n } from '../../../lib/i18n';
 import { useSession } from '../../../lib/session';
 
 export default function MyOrdersPage() {
   const { t, locale, money, date, href, countryName } = useI18n();
-  const { user, token, ready } = useSession();
+  const { user, token, ready, config } = useSession();
   const [orders, setOrders] = useState<CustomerOrder[] | null>(null);
 
   useEffect(() => {
@@ -63,6 +63,8 @@ export default function MyOrdersPage() {
 
         <ul className="orderList">
           {orders?.map((o) => {
+            const label = (st: OrderStatus) =>
+              st === 'SHIPPED' && o.deliveryMethod === 'PICKUP' ? t.statusReady : t[`status_${st}`];
             const at = STEPS.indexOf(o.status as (typeof STEPS)[number]);
             return (
               <li key={o.id} className="card orderItem">
@@ -74,16 +76,16 @@ export default function MyOrdersPage() {
                 <div className="orderBody">
                   <div className="orderHead">
                     <b>{o.code}</b>
-                    <span className={`badge s-${o.status}`}>{t[`status_${o.status}`]}</span>
+                    <span className={`badge s-${o.status}`}>{label(o.status)}</span>
                     <span className="orderDate">{date(o.createdAt)}</span>
                   </div>
 
                   {o.status !== 'CANCELLED' && (
-                    <ol className="track" aria-label={t[`status_${o.status}`]}>
+                    <ol className="track" aria-label={label(o.status)}>
                       {STEPS.map((st, i) => (
                         <li key={st} className={i < at ? 'done' : i === at ? 'now' : ''}>
                           <i aria-hidden />
-                          <span>{t[`status_${st}`]}</span>
+                          <span>{label(st)}</span>
                         </li>
                       ))}
                     </ol>
@@ -101,8 +103,17 @@ export default function MyOrdersPage() {
                     <div>
                       <dt>{t.sumShipping}</dt>
                       <dd>
-                        {o.deliveryMethod === 'OMNIVA_LOCKER' ? t.shipLocker : t.shipAddress},{' '}
-                        {countryName(o.country)}
+                        {o.deliveryMethod === 'PICKUP' ? (
+                          <>
+                            {t.shipPickup}
+                            {config.pickupAddress && <small>{config.pickupAddress}</small>}
+                          </>
+                        ) : (
+                          <>
+                            {o.deliveryMethod === 'OMNIVA_LOCKER' ? t.shipLocker : t.shipAddress},{' '}
+                            {countryName(o.country)}
+                          </>
+                        )}
                         {o.lockerName && <small>{o.lockerName}</small>}
                         {o.trackingNumber && (
                           <small>

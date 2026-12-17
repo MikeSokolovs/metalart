@@ -36,7 +36,9 @@ const ru = {
   step3: 'Контакты',
 
   uploadCta: 'Нажмите или перетащите фото в это поле',
-  uploadHint: 'JPG, PNG или WebP · не менее 1 МБ',
+  uploadHint: 'JPG, HEIC, PNG или WebP · не менее 1 МБ',
+  converting: 'Обработка фото с iPhone',
+  convertingHint: 'Это займёт несколько секунд.',
   uploadWhy: 'Почему не менее 1 МБ?',
   uploadTip:
     'Используйте оригинал из галереи телефона или с камеры. Фото из WhatsApp, Viber, Telegram и соцсетей сжаты. При печати они получаются размытыми.',
@@ -54,7 +56,7 @@ const ru = {
     'Уменьшите масштаб или выберите фото большего размера. Заказ возможен, но резкость будет ниже.',
 
   badTypeTitle: 'Формат файла не поддерживается',
-  badType: 'Допустимые форматы: JPG, PNG, WebP. Выберите другой файл.',
+  badType: 'Допустимые форматы: JPG, HEIC, PNG, WebP. Выберите другой файл.',
   tooBigTitle: 'Файл слишком большой',
   tooBig: 'Максимальный размер файла: 40 МБ.',
 
@@ -93,6 +95,12 @@ const ru = {
   postcode: 'Почтовый индекс',
   shipLocker: 'Omniva пакомат',
   shipAddress: 'Курьер по адресу',
+  shipPickup: 'Самовывоз',
+  free: 'Бесплатно',
+  pickupAt: 'Место выдачи',
+  pickupLater: 'Место и время выдачи согласуем по телефону или email.',
+  pickupReady: 'О готовности придёт письмо.',
+  statusReady: 'Готов к выдаче',
 
   name: 'Имя и фамилия',
   email: 'Email',
@@ -150,7 +158,7 @@ const ru = {
   deliveryText:
     'Картина упаковывается в защитную коробку. Отправка через Omniva. Срок изготовления: 3–5 рабочих дней.',
   deliveryBaltic: 'Страны Балтии',
-  deliveryBalticText: 'В пакомат Omniva',
+  deliveryBalticText: 'В пакомат Omniva. В Латвии возможен самовывоз.',
   deliveryOther: 'Остальная Европа',
   deliveryOtherText: 'Курьером по адресу',
 
@@ -158,7 +166,7 @@ const ru = {
   faq1q: 'Как сделать заказ?',
   faq1a: 'Загрузите фото. Выберите формат: вертикальный или горизонтальный. Настройте кадр. Выберите доставку. Укажите контакты.',
   faq2q: 'Какое фото подойдёт?',
-  faq2a: 'Формат JPG, PNG или WebP. Размер файла не менее 1 МБ. Используйте оригинал с телефона или камеры. Файлы, пересланные через мессенджер, не подходят.',
+  faq2a: 'Формат JPG, HEIC, PNG или WebP. Размер файла не менее 1 МБ. Используйте оригинал с телефона или камеры. Файлы, пересланные через мессенджер, не подходят.',
   faq3q: 'Какой размер картины?',
   faq3a: '30 × 40 см (вертикально) или 40 × 30 см (горизонтально). Крепление установлено на обратной стороне.',
   faq4q: 'Как оплатить?',
@@ -221,7 +229,9 @@ const lv: Base = {
   step3: 'Kontakti',
 
   uploadCta: 'Nospiediet vai ievelciet foto šajā laukā',
-  uploadHint: 'JPG, PNG vai WebP · vismaz 1 MB',
+  uploadHint: 'JPG, HEIC, PNG vai WebP · vismaz 1 MB',
+  converting: 'iPhone foto apstrāde',
+  convertingHint: 'Tas aizņems dažas sekundes.',
   uploadWhy: 'Kāpēc vismaz 1 MB?',
   uploadTip:
     'Izmantojiet oriģinālu no telefona galerijas vai fotokameras. Bildes no WhatsApp, Viber, Telegram un sociālajiem tīkliem ir saspiestas. Drukā tās ir izplūdušas.',
@@ -239,7 +249,7 @@ const lv: Base = {
     'Samaziniet tuvinājumu vai izvēlieties lielāku foto. Pasūtīt var, bet asums būs zemāks.',
 
   badTypeTitle: 'Faila formāts netiek atbalstīts',
-  badType: 'Atļautie formāti: JPG, PNG, WebP. Izvēlieties citu failu.',
+  badType: 'Atļautie formāti: JPG, HEIC, PNG, WebP. Izvēlieties citu failu.',
   tooBigTitle: 'Fails ir pārāk liels',
   tooBig: 'Maksimālais faila izmērs: 40 MB.',
 
@@ -278,6 +288,12 @@ const lv: Base = {
   postcode: 'Pasta indekss',
   shipLocker: 'Omniva pakomāts',
   shipAddress: 'Kurjers uz adresi',
+  shipPickup: 'Saņemšana uz vietas',
+  free: 'Bez maksas',
+  pickupAt: 'Saņemšanas vieta',
+  pickupLater: 'Saņemšanas vietu un laiku saskaņosim pa tālruni vai e-pastā.',
+  pickupReady: 'Kad pasūtījums būs gatavs, saņemsiet e-pastu.',
+  statusReady: 'Gatavs saņemšanai',
 
   name: 'Vārds un uzvārds',
   email: 'E-pasts',
@@ -335,7 +351,7 @@ const lv: Base = {
   deliveryText:
     'Glezna tiek iepakota aizsargkastē. Nosūtīšana ar Omniva. Izgatavošanas laiks: 3–5 darba dienas.',
   deliveryBaltic: 'Baltijas valstis',
-  deliveryBalticText: 'Uz Omniva pakomātu',
+  deliveryBalticText: 'Uz Omniva pakomātu. Latvijā iespējama saņemšana uz vietas.',
   deliveryOther: 'Pārējā Eiropa',
   deliveryOtherText: 'Ar kurjeru uz adresi',
 
@@ -343,7 +359,7 @@ const lv: Base = {
   faq1q: 'Kā pasūtīt?',
   faq1a: 'Augšupielādējiet foto. Izvēlieties formātu: vertikālu vai horizontālu. Pielāgojiet kadru. Izvēlieties piegādi. Norādiet kontaktus.',
   faq2q: 'Kāds foto derēs?',
-  faq2a: 'Formāts JPG, PNG vai WebP. Faila izmērs vismaz 1 MB. Izmantojiet oriģinālu no telefona vai kameras. Faili, kas pārsūtīti saziņas lietotnē, neder.',
+  faq2a: 'Formāts JPG, HEIC, PNG vai WebP. Faila izmērs vismaz 1 MB. Izmantojiet oriģinālu no telefona vai kameras. Faili, kas pārsūtīti saziņas lietotnē, neder.',
   faq3q: 'Kāds ir gleznas izmērs?',
   faq3a: '30 × 40 cm (vertikāli) vai 40 × 30 cm (horizontāli). Stiprinājums ir uzstādīts aizmugurē.',
   faq4q: 'Kā samaksāt?',
@@ -404,7 +420,9 @@ const en: Base = {
   step3: 'Contacts',
 
   uploadCta: 'Tap or drop a photo into this field',
-  uploadHint: 'JPG, PNG or WebP · at least 1 MB',
+  uploadHint: 'JPG, HEIC, PNG or WebP · at least 1 MB',
+  converting: 'Processing the iPhone photo',
+  convertingHint: 'This takes a few seconds.',
   uploadWhy: 'Why at least 1 MB?',
   uploadTip:
     'Use the original from your phone gallery or camera. Photos from WhatsApp, Viber, Telegram and social networks are compressed. They print blurred.',
@@ -422,7 +440,7 @@ const en: Base = {
     'Reduce zoom or select a larger photo. The order can proceed, but sharpness will be lower.',
 
   badTypeTitle: 'File format not supported',
-  badType: 'Accepted formats: JPG, PNG, WebP. Select another file.',
+  badType: 'Accepted formats: JPG, HEIC, PNG, WebP. Select another file.',
   tooBigTitle: 'The file is too large',
   tooBig: 'Maximum file size: 40 MB.',
 
@@ -461,6 +479,12 @@ const en: Base = {
   postcode: 'Postcode',
   shipLocker: 'Omniva parcel locker',
   shipAddress: 'Courier to address',
+  shipPickup: 'Pickup',
+  free: 'Free',
+  pickupAt: 'Pickup place',
+  pickupLater: 'The pickup place and time will be agreed by phone or email.',
+  pickupReady: 'An email is sent when the order is ready.',
+  statusReady: 'Ready for pickup',
 
   name: 'Full name',
   email: 'Email',
@@ -518,7 +542,7 @@ const en: Base = {
   deliveryText:
     'Each print is packed in a protective box. Shipping: Omniva. Production time: 3–5 working days.',
   deliveryBaltic: 'Baltic states',
-  deliveryBalticText: 'To an Omniva parcel locker',
+  deliveryBalticText: 'To an Omniva parcel locker. Pickup is available in Latvia.',
   deliveryOther: 'Rest of Europe',
   deliveryOtherText: 'Courier to your address',
 
@@ -526,7 +550,7 @@ const en: Base = {
   faq1q: 'How do I order?',
   faq1a: 'Upload a photo. Select the format: portrait or landscape. Position the frame. Select delivery. Enter contact details.',
   faq2q: 'What photo will work?',
-  faq2a: 'Format: JPG, PNG or WebP. File size: at least 1 MB. Use the original from a phone or camera. Files forwarded through a messenger are not suitable.',
+  faq2a: 'Format: JPG, HEIC, PNG or WebP. File size: at least 1 MB. Use the original from a phone or camera. Files forwarded through a messenger are not suitable.',
   faq3q: 'What size is the print?',
   faq3a: '30 × 40 cm (portrait) or 40 × 30 cm (landscape). The mount is fitted on the back.',
   faq4q: 'How do I pay?',

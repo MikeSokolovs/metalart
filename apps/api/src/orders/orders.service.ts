@@ -41,6 +41,7 @@ const createOrderSchema = z.object({
   led: z.boolean().default(false),
   crop: z.object({ x: fraction, y: fraction, w: fraction, h: fraction }),
   country: z.enum(COUNTRIES),
+  pickup: z.boolean().default(false),
   lockerName: optionalText(200),
   city: optionalText(120),
   street: optionalText(200),
@@ -137,11 +138,15 @@ export class OrdersService {
     }
     const data = parsed.data;
 
-    const locker = isLockerCountry(data.country);
+    const { pickup } = data;
+    if (pickup && data.country !== 'LV') {
+      throw fail('INVALID_DATA', 'Pickup is only available in Latvia');
+    }
+    const locker = !pickup && isLockerCountry(data.country);
     if (locker && !data.lockerName) {
       throw fail('LOCKER_REQUIRED', 'Choose an Omniva parcel locker');
     }
-    if (!locker && (!data.city || !data.street || !data.postcode)) {
+    if (!locker && !pickup && (!data.city || !data.street || !data.postcode)) {
       throw fail('ADDRESS_REQUIRED', 'City, street and postcode are required');
     }
 
@@ -200,7 +205,7 @@ export class OrdersService {
     await this.storage.adoptOriginal(file.path, photoKey);
 
     const pricing = await this.settings.getPricing();
-    const shippingCents = this.settings.shippingFor(pricing, data.country);
+    const shippingCents = pickup ? 0 : this.settings.shippingFor(pricing, data.country);
     const priceCents = data.led ? pricing.ledPrintCents : pricing.printCents;
 
     let created: Order;
@@ -227,11 +232,11 @@ export class OrdersService {
           lowResolution,
           previewKey,
           country: data.country,
-          deliveryMethod: locker ? 'OMNIVA_LOCKER' : 'ADDRESS',
+          deliveryMethod: pickup ? 'PICKUP' : locker ? 'OMNIVA_LOCKER' : 'ADDRESS',
           lockerName: locker ? data.lockerName : null,
-          city: locker ? null : data.city,
-          street: locker ? null : data.street,
-          postcode: locker ? null : data.postcode,
+          city: locker || pickup ? null : data.city,
+          street: locker || pickup ? null : data.street,
+          postcode: locker || pickup ? null : data.postcode,
           priceCents,
           shippingCents,
           totalCents: priceCents + shippingCents,
@@ -350,7 +355,22 @@ export class OrdersService {
     } catch (err) {
       this.log.warn(`Invoice for ${orderCode(order.number)} failed: ${err}`);
     }
-    await this.mail.orderPaid(order, invoice, await this.shopRecipients());
+    await this.mail.orderPaid(
+      order,
+      invoice,
+      await this.shopRecipients(),
+      await this.pickupAddress(order),
+    );
+  }
+
+  /** The "shipped" letter, or "ready for pickup"; never throws. */
+  private async sendShipped(order: Order) {
+    await this.mail.orderShipped(order, await this.pickupAddress(order));
+  }
+
+  private async pickupAddress(order: Order) {
+    if (order.deliveryMethod !== 'PICKUP') return '';
+    return this.settings.getPickupAddress().catch(() => '');
   }
 
   /** The fixed addresses plus the admins who ticked order letters in the admin panel. */
@@ -469,7 +489,7 @@ export class OrdersService {
     }
     const updated = await this.prisma.order.update({ where: { id }, data });
     if (updated.status === 'SHIPPED' && exists.status !== 'SHIPPED') {
-      void this.mail.orderShipped(updated);
+      void this.sendShipped(updated);
     }
     if (updated.paymentStatus === 'PAID' && exists.paymentStatus === 'UNPAID') {
       void this.sendPaid(updated);

@@ -46,6 +46,9 @@ export const DEFAULT_SELLER: Seller = {
   iban: '',
 };
 
+/** Where and when orders are collected, in the admin's own words. Empty until filled in. */
+export const pickupSchema = z.object({ address: z.string().trim().max(300) });
+
 export const LOCKER_COUNTRIES = ['LV', 'LT', 'EE'] as const;
 export const isLockerCountry = (c: string): c is 'LV' | 'LT' | 'EE' =>
   (LOCKER_COUNTRIES as readonly string[]).includes(c);
@@ -101,6 +104,21 @@ export class SettingsService {
       update: { value },
       create: { key: 'orderNotify', value },
     });
+  }
+
+  async getPickupAddress(): Promise<string> {
+    const row = await this.prisma.setting.findUnique({ where: { key: 'pickup' } });
+    const parsed = pickupSchema.safeParse(row?.value);
+    return parsed.success ? parsed.data.address : '';
+  }
+
+  async setPickupAddress(address: string) {
+    await this.prisma.setting.upsert({
+      where: { key: 'pickup' },
+      update: { value: { address } },
+      create: { key: 'pickup', value: { address } },
+    });
+    return { address };
   }
 
   shippingFor(pricing: Pricing, country: string) {

@@ -7,6 +7,7 @@
     "sourceRoot": "apps/web/src"
   },
   "dependencies": {
+    "libheif-js": "^1.23.7",
     "next": "~16.4.1",
     "photoswipe": "^5.4.4",
     "react": "^19.0.0",

@@ -9,7 +9,7 @@ import {
   PAYMENT_LABEL,
   PaymentStatus,
   STATUSES,
-  STATUS_LABEL,
+  statusLabel,
   api,
   countryName,
   dateTime,
@@ -88,7 +88,7 @@ export default function OrderPage() {
       <div className="pageHead">
         <h1>
           {order.code}{' '}
-          <span className={`badge s-${order.status}`}>{STATUS_LABEL[order.status]}</span>{' '}
+          <span className={`badge s-${order.status}`}>{statusLabel(order.status, order)}</span>{' '}
           <span className={`badge pay-${order.paymentStatus}`}>
             {PAYMENT_LABEL[order.paymentStatus]}
           </span>
@@ -142,7 +142,7 @@ export default function OrderPage() {
               <select value={status} onChange={(e) => setStatus(e.target.value as OrderStatus)}>
                 {STATUSES.map((s) => (
                   <option key={s} value={s}>
-                    {STATUS_LABEL[s]}
+                    {statusLabel(s, order)}
                   </option>
                 ))}
               </select>
@@ -160,10 +160,12 @@ export default function OrderPage() {
                 ))}
               </select>
             </label>
-            <label className="field">
-              <span>Трек-номер Omniva</span>
-              <input value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={100} />
-            </label>
+            {order.deliveryMethod !== 'PICKUP' && (
+              <label className="field">
+                <span>Трек-номер Omniva</span>
+                <input value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={100} />
+              </label>
+            )}
             <label className="field">
               <span>Заметка (видна только в админке)</span>
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={5000} />
@@ -202,7 +204,14 @@ export default function OrderPage() {
             <dl className="props">
               <dt>Страна</dt>
               <dd>{countryName(order.country)}</dd>
-              {order.deliveryMethod === 'OMNIVA_LOCKER' ? (
+              {order.deliveryMethod === 'PICKUP' ? (
+                <>
+                  <dt>Способ</dt>
+                  <dd>
+                    <b>Самовывоз</b>
+                  </dd>
+                </>
+              ) : order.deliveryMethod === 'OMNIVA_LOCKER' ? (
                 <>
                   <dt>Пакомат</dt>
                   <dd>{order.lockerName}</dd>

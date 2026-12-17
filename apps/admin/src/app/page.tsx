@@ -8,6 +8,7 @@ import {
   PAYMENT_LABEL,
   STATUSES,
   STATUS_LABEL,
+  statusLabel,
   api,
   countryName,
   dateTime,
@@ -135,9 +136,11 @@ export default function OrdersPage() {
                 <td>
                   {countryName(o.country)}
                   <div className="muted small">
-                    {o.deliveryMethod === 'OMNIVA_LOCKER'
-                      ? o.lockerName
-                      : [o.street, o.city, o.postcode].filter(Boolean).join(', ')}
+                    {o.deliveryMethod === 'PICKUP'
+                      ? 'Самовывоз'
+                      : o.deliveryMethod === 'OMNIVA_LOCKER'
+                        ? o.lockerName
+                        : [o.street, o.city, o.postcode].filter(Boolean).join(', ')}
                   </div>
                 </td>
                 <td className="right nowrap">
@@ -149,7 +152,7 @@ export default function OrdersPage() {
                   </span>
                 </td>
                 <td>
-                  <span className={`badge s-${o.status}`}>{STATUS_LABEL[o.status]}</span>
+                  <span className={`badge s-${o.status}`}>{statusLabel(o.status, o)}</span>
                 </td>
               </tr>
             ))}

@@ -1263,6 +1263,22 @@ main {
 .dropzone:hover .dropIcon {
   transform: rotate(90deg) scale(1.06);
 }
+.dropzone.converting {
+  cursor: progress;
+  border-color: var(--line-strong);
+  transform: none;
+}
+.converting .dropIcon {
+  background: none;
+  border: 4px solid var(--line-strong);
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
 .tip {
   font-size: 14px;
   color: var(--muted);
@@ -1351,6 +1367,12 @@ main {
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
+}
+.format.plain {
+  grid-template-columns: 1fr;
+}
+.format.plain small {
+  grid-column: 1;
 }
 .format small {
   grid-column: 2;

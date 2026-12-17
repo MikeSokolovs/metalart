@@ -81,6 +81,8 @@ export interface PublicConfig {
   googleClientId: string;
   devLogin: boolean;
   pricing: Pricing;
+  /** Where orders are collected; empty until set in the admin panel. */
+  pickupAddress?: string;
   minPhotoBytes: number;
   maxPhotoBytes: number;
   recommendedShortSide: number;
@@ -122,7 +124,7 @@ export interface CustomerOrder {
   orientation: 'PORTRAIT' | 'LANDSCAPE';
   led: boolean;
   country: string;
-  deliveryMethod: 'OMNIVA_LOCKER' | 'ADDRESS';
+  deliveryMethod: 'OMNIVA_LOCKER' | 'ADDRESS' | 'PICKUP';
   lockerName: string | null;
   priceCents: number;
   shippingCents: number;

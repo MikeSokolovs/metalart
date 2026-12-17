@@ -10,6 +10,7 @@ import {
   api,
   upload,
 } from '../lib/api';
+import { heicToJpeg, isHeic, isIos } from '../lib/heic';
 import { track } from './Analytics';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
@@ -28,6 +29,8 @@ interface Photo {
 }
 
 const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
+// The type alone is not enough: Windows does not know it and greys the files out.
+const ACCEPT_HEIC = [...ACCEPT, 'image/heic', 'image/heif', '.heic', '.heif'];
 const CENTER: View = { cx: 0.5, cy: 0.5, zoom: 1 };
 const aspectOf = (o: Orientation) => (o === 'PORTRAIT' ? 3 / 4 : 4 / 3);
 
@@ -48,13 +51,16 @@ export function OrderBuilder() {
 
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [rejection, setRejection] = useState<Rejection | null>(null);
+  const [converting, setConverting] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const pickId = useRef(0);
   const [orientation, setOrientation] = useState<Orientation>('PORTRAIT');
   const [led, setLed] = useState(false);
   const [view, setView] = useState<View>(CENTER);
 
   const [country, setCountry] = useState('LV');
   const [locker, setLocker] = useState('');
+  const [wantsPickup, setWantsPickup] = useState(false);
   const [city, setCity] = useState('');
   const [street, setStreet] = useState('');
   const [postcode, setPostcode] = useState('');
@@ -114,11 +120,14 @@ export function OrderBuilder() {
     if (photo) URL.revokeObjectURL(photo.url);
   }, [photo]);
 
-  const isLocker = LOCKER_COUNTRIES.includes(country);
+  const isPickup = country === 'LV' && wantsPickup;
+  const isLocker = !isPickup && LOCKER_COUNTRIES.includes(country);
   const pricing = config.pricing;
-  const shippingCents = isLocker
-    ? pricing.shipping[country as 'LV' | 'LT' | 'EE']
-    : pricing.shipping.OTHER;
+  const shippingCents = isPickup
+    ? 0
+    : isLocker
+      ? pricing.shipping[country as 'LV' | 'LT' | 'EE']
+      : pricing.shipping.OTHER;
   const ledPrintCents = pricing.ledPrintCents ?? 7500;
   const printCents = led ? ledPrintCents : pricing.printCents;
   const totalCents = printCents + shippingCents;
@@ -142,9 +151,22 @@ export function OrderBuilder() {
     return dpi >= 170 ? 'great' : dpi >= 120 ? 'ok' : 'low';
   }, [photo, crop]);
 
-  async function pick(file: File | undefined) {
-    if (!file) return;
+  async function pick(picked: File | undefined) {
+    if (!picked) return;
+    const id = ++pickId.current;
+    let file = picked;
     setError('');
+    setConverting(false);
+    if (file.size <= config.maxPhotoBytes && (await isHeic(file).catch(() => false))) {
+      setPhoto(null);
+      setRejection(null);
+      setConverting(true);
+      // On failure the HEIC itself goes on and is refused as an unsupported type.
+      file = await heicToJpeg(file).catch(() => picked);
+      if (id !== pickId.current) return;
+      setConverting(false);
+    }
+    if (id !== pickId.current) return;
     if (!ACCEPT.includes(file.type)) {
       setPhoto(null);
       setRejection({ kind: 'type' });
@@ -174,13 +196,19 @@ export function OrderBuilder() {
     }
   }
 
-  const openPicker = () => inputRef.current?.click();
+  const openPicker = () => {
+    const input = inputRef.current;
+    if (!input) return;
+    // An iPhone that is not offered HEIC hands over a full-size JPEG by itself.
+    input.accept = (isIos() ? ACCEPT : ACCEPT_HEIC).join(',');
+    input.click();
+  };
 
   async function submit() {
     setError('');
     if (!photo || !crop) return setError(t.errPhoto);
     if (isLocker && !locker.trim()) return setError(t.errLocker);
-    if (!isLocker && (!city.trim() || !street.trim() || !postcode.trim())) {
+    if (!isLocker && !isPickup && (!city.trim() || !street.trim() || !postcode.trim())) {
       return setError(t.errAddress);
     }
     if (name.trim().length < 2 || !email.trim() || phone.trim().length < 5) {
@@ -200,7 +228,11 @@ export function OrderBuilder() {
         led,
         crop,
         country,
-        ...(isLocker ? { lockerName: locker } : { city, street, postcode }),
+        ...(isPickup
+          ? { pickup: true }
+          : isLocker
+            ? { lockerName: locker }
+            : { city, street, postcode }),
       }),
     );
     form.append('photo', photo.file);
@@ -322,7 +354,15 @@ export function OrderBuilder() {
             </div>
           )}
 
-          {!photo && !rejection && (
+          {converting && (
+            <div className="dropzone converting" role="status">
+              <span className="dropIcon" aria-hidden />
+              <b>{t.converting}</b>
+              <small>{t.convertingHint}</small>
+            </div>
+          )}
+
+          {!photo && !rejection && !converting && (
             <>
               <button
                 type="button"
@@ -443,11 +483,39 @@ export function OrderBuilder() {
               ))}
             </select>
           </label>
-          <p className="shipMethod">
-            {isLocker ? t.shipLocker : t.shipAddress} · <b>{money(shippingCents)}</b>
-          </p>
+          {country === 'LV' ? (
+            <div className="formatRow" role="group" aria-label={t.step2}>
+              {([false, true] as const).map((own) => (
+                <button
+                  key={String(own)}
+                  type="button"
+                  className={`format plain ${wantsPickup === own ? 'active' : ''}`}
+                  aria-pressed={wantsPickup === own}
+                  onClick={() => setWantsPickup(own)}
+                >
+                  {own ? t.shipPickup : t.shipLocker}
+                  <small>{own ? t.free : money(pricing.shipping.LV)}</small>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="shipMethod">
+              {isLocker ? t.shipLocker : t.shipAddress} · <b>{money(shippingCents)}</b>
+            </p>
+          )}
 
-          {isLocker ? (
+          {isPickup ? (
+            <p className="tip">
+              {config.pickupAddress ? (
+                <>
+                  {t.pickupAt}: <b>{config.pickupAddress}</b>
+                </>
+              ) : (
+                t.pickupLater
+              )}{' '}
+              {t.pickupReady}
+            </p>
+          ) : isLocker ? (
             <LockerPicker country={country} value={locker} onChange={setLocker} />
           ) : (
             <>
@@ -523,8 +591,8 @@ export function OrderBuilder() {
               <span>{money(printCents)}</span>
             </div>
             <div>
-              <span>{t.sumShipping}</span>
-              <span>{money(shippingCents)}</span>
+              <span>{isPickup ? t.shipPickup : t.sumShipping}</span>
+              <span>{isPickup ? t.free : money(shippingCents)}</span>
             </div>
             <div className="total">
               <span>{t.sumTotal}</span>

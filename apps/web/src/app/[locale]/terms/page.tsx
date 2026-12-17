@@ -36,7 +36,7 @@ const DOCS: Record<Locale, Doc> = {
       {
         h: '4. Izgatavošana un piegāde',
         p: [
-          'Izgatavošanas termiņš: 3–5 darba dienas pēc apmaksas. Piegāde Latvijā, Lietuvā un Igaunijā: Omniva pakomāts. Piegāde uz citām Eiropas valstīm: kurjers.',
+          'Izgatavošanas termiņš: 3–5 darba dienas pēc apmaksas. Piegāde Latvijā, Lietuvā un Igaunijā: Omniva pakomāts. Latvijā iespējama bezmaksas saņemšana uz vietas. Piegāde uz citām Eiropas valstīm: kurjers.',
           'Pēc nosūtīšanas pircējs saņem e-pastu ar sūtījuma numuru.',
         ],
       },
@@ -91,7 +91,7 @@ const DOCS: Record<Locale, Doc> = {
       {
         h: '4. Изготовление и доставка',
         p: [
-          'Срок изготовления: 3–5 рабочих дней после оплаты. Доставка по Латвии, Литве и Эстонии: пакомат Omniva. Доставка в другие страны Европы: курьер.',
+          'Срок изготовления: 3–5 рабочих дней после оплаты. Доставка по Латвии, Литве и Эстонии: пакомат Omniva. В Латвии возможен бесплатный самовывоз. Доставка в другие страны Европы: курьер.',
           'После отправки покупатель получает письмо с номером отправления.',
         ],
       },
@@ -146,7 +146,7 @@ const DOCS: Record<Locale, Doc> = {
       {
         h: '4. Production and delivery',
         p: [
-          'Production time: 3–5 working days after payment. Delivery in Latvia, Lithuania and Estonia: Omniva parcel locker. Delivery to other European countries: courier.',
+          'Production time: 3–5 working days after payment. Delivery in Latvia, Lithuania and Estonia: Omniva parcel locker. Free pickup is available in Latvia. Delivery to other European countries: courier.',
           'After dispatch the buyer receives an email with the tracking number.',
         ],
       },

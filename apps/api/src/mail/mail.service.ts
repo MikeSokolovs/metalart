@@ -18,8 +18,13 @@ const TEXT: Record<
     paidSubject: (code: string) => string;
     paidLead: string;
     paidNext: string;
+    paidNextPickup: string;
     shippedSubject: (code: string) => string;
     shippedLead: string;
+    readySubject: (code: string) => string;
+    readyLead: string;
+    pickup: string;
+    pickupLater: string;
     tracking: string;
     order: string;
     product: string;
@@ -38,6 +43,11 @@ const TEXT: Record<
     paidNext: 'Foto tiks pārbaudīts. Pēc tam sākas izgatavošana. Par nosūtīšanu tiks paziņots e-pastā.',
     shippedSubject: (c) => `Pasūtījums ${c} nosūtīts`,
     shippedLead: 'Pasūtījums ir nosūtīts.',
+    paidNextPickup: 'Foto tiks pārbaudīts. Pēc tam sākas izgatavošana. Kad pasūtījums būs gatavs, tiks nosūtīts e-pasts.',
+    readySubject: (c) => `Pasūtījums ${c} ir gatavs saņemšanai`,
+    readyLead: 'Pasūtījumu var saņemt.',
+    pickup: 'Saņemšana uz vietas',
+    pickupLater: 'vieta un laiks tiks saskaņoti pa tālruni vai e-pastā',
     tracking: 'Sūtījuma numurs',
     order: 'Pasūtījums',
     product: 'Foto uz metāla 30 × 40 cm',
@@ -55,6 +65,11 @@ const TEXT: Record<
     paidNext: 'Фото будет проверено. Затем начнётся изготовление. Об отправке придёт письмо.',
     shippedSubject: (c) => `Заказ ${c} отправлен`,
     shippedLead: 'Заказ отправлен.',
+    paidNextPickup: 'Фото будет проверено. Затем начнётся изготовление. О готовности придёт письмо.',
+    readySubject: (c) => `Заказ ${c} готов к выдаче`,
+    readyLead: 'Заказ можно забрать.',
+    pickup: 'Самовывоз',
+    pickupLater: 'место и время согласуем по телефону или email',
     tracking: 'Номер отправления',
     order: 'Заказ',
     product: 'Фото на металле 30 × 40 см',
@@ -72,6 +87,11 @@ const TEXT: Record<
     paidNext: 'The photo will be checked. Then production starts. A shipping notice follows by email.',
     shippedSubject: (c) => `Order ${c} shipped`,
     shippedLead: 'The order has been shipped.',
+    paidNextPickup: 'The photo will be checked. Then production starts. An email follows when the order is ready.',
+    readySubject: (c) => `Order ${c} is ready for pickup`,
+    readyLead: 'The order can be collected.',
+    pickup: 'Pickup',
+    pickupLater: 'place and time will be agreed by phone or email',
     tracking: 'Tracking number',
     order: 'Order',
     product: 'Photo on metal 30 × 40 cm',
@@ -87,8 +107,10 @@ const TEXT: Record<
 
 const langOf = (o: Order): Lang => (o.locale in TEXT ? (o.locale as Lang) : 'lv');
 
-const destination = (o: Order) =>
-  o.lockerName ?? [o.street, o.city, o.postcode, o.country].filter(Boolean).join(', ');
+const destination = (o: Order, t: (typeof TEXT)[Lang], pickupAddress: string) =>
+  o.deliveryMethod === 'PICKUP'
+    ? `${t.pickup}: ${pickupAddress || t.pickupLater}`
+    : o.lockerName ?? [o.street, o.city, o.postcode, o.country].filter(Boolean).join(', ');
 
 /** One plain layout for every letter: rows of label/value and an optional button. */
 function layout(opts: {
@@ -234,12 +256,12 @@ export class MailService {
     );
   }
 
-  private rows(o: Order, t: (typeof TEXT)[Lang]): [string, string][] {
+  private rows(o: Order, t: (typeof TEXT)[Lang], pickupAddress: string): [string, string][] {
     return [
       [t.order, orderCode(o.number)],
       [o.led ? t.productLed : t.product, money(o.priceCents)],
       [t.delivery, money(o.shippingCents)],
-      [t.address, destination(o)],
+      [t.address, destination(o, t, pickupAddress)],
       [t.total, money(o.totalCents)],
     ];
   }
@@ -249,6 +271,7 @@ export class MailService {
     o: Order,
     invoice?: { filename: string; pdf: Buffer },
     shop: string[] = config.notifyEmails,
+    pickupAddress = '',
   ) {
     const t = TEXT[langOf(o)];
     const code = orderCode(o.number);
@@ -258,8 +281,12 @@ export class MailService {
         t.paidSubject(code),
         layout({
           title: t.paidSubject(code),
-          lines: [t.paidLead, t.paidNext, ...(invoice ? [t.invoiceAttached] : [])],
-          rows: this.rows(o, t),
+          lines: [
+            t.paidLead,
+            o.deliveryMethod === 'PICKUP' ? t.paidNextPickup : t.paidNext,
+            ...(invoice ? [t.invoiceAttached] : []),
+          ],
+          rows: this.rows(o, t, pickupAddress),
           button: { label: t.myOrders, url: `${config.siteUrl}/${langOf(o)}/orders` },
           footer: this.footer(o),
         }),
@@ -273,7 +300,7 @@ export class MailService {
           title: `Новый оплаченный заказ ${code}`,
           lines: ['Оплата получена. Заказ ждёт изготовления.'],
           rows: [
-            ...this.rows(o, TEXT.ru),
+            ...this.rows(o, TEXT.ru, pickupAddress),
             ['Клиент', o.customerName],
             ['Телефон', o.phone],
             ['Email', o.email],
@@ -289,18 +316,21 @@ export class MailService {
     ]);
   }
 
-  async orderShipped(o: Order) {
+  /** Shipped, or ready to be collected when the customer chose pickup. */
+  async orderShipped(o: Order, pickupAddress = '') {
     const t = TEXT[langOf(o)];
     const code = orderCode(o.number);
+    const pickup = o.deliveryMethod === 'PICKUP';
+    const subject = pickup ? t.readySubject(code) : t.shippedSubject(code);
     await this.send(
       [o.email],
-      t.shippedSubject(code),
+      subject,
       layout({
-        title: t.shippedSubject(code),
-        lines: [t.shippedLead],
+        title: subject,
+        lines: [pickup ? t.readyLead : t.shippedLead],
         rows: [
           [t.order, code],
-          [t.address, destination(o)],
+          [t.address, destination(o, t, pickupAddress)],
           ...(o.trackingNumber ? ([[t.tracking, o.trackingNumber]] as [string, string][]) : []),
         ],
         button: { label: t.myOrders, url: `${config.siteUrl}/${langOf(o)}/orders` },

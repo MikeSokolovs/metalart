@@ -30,6 +30,8 @@ enum Orientation {
 enum DeliveryMethod {
   OMNIVA_LOCKER
   ADDRESS
+  // Free, collected from the workshop in Latvia.
+  PICKUP
 }
 
 model User {
