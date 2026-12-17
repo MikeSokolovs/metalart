@@ -1048,6 +1048,9 @@ main {
 .tileD.tilePhoto {
   min-height: 0;
 }
+.tileA.tilePhoto img {
+  object-position: center top;
+}
 .tileD.tilePhoto img {
   object-position: center 15%;
 }

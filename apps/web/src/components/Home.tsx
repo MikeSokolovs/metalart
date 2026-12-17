@@ -25,7 +25,7 @@ const FULL: Record<string, [number, number]> = {
   'work-vinyl': [1086, 1448],
   'work-lineup': [1086, 1448],
   'work-back': [1086, 1448],
-  detail: [2048, 2048],
+  gloss: [1638, 1800],
   'real-back': [2000, 2000],
   'real-edge': [2000, 2000],
   unboxing: [2528, 1696],
@@ -271,7 +271,7 @@ export function Home() {
           </Reveal>
           <div className="bento">
             <Reveal className="tile tilePhoto tileA zoomImg">
-              <Pic name="detail" alt="" w={1600} h={1600} sizes="(max-width: 900px) 92vw, 40vw" />
+              <Pic name="gloss" alt={t.feat1} w={1600} h={1758} sizes="(max-width: 900px) 92vw, 40vw" />
               <div className="tileCap">
                 <h3>{t.feat1}</h3>
                 <p>{t.feat1Text}</p>
