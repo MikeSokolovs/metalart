@@ -647,6 +647,9 @@ const ruX = {
   sumPrintLed: 'Картина 30 × 40 см с LED-подсветкой',
   realPhoto: 'Реальное фото',
   zoomIn: 'Увеличить',
+  videoPause: 'Остановить видео',
+  videoPlay: 'Включить видео',
+  videoAlt: 'Готовые картины на металле в руках мастера',
   prev: 'Назад',
   next: 'Вперёд',
 };
@@ -720,6 +723,9 @@ const lvX: typeof ruX = {
   sumPrintLed: 'Glezna 30 × 40 cm ar LED apgaismojumu',
   realPhoto: 'Īsts foto',
   zoomIn: 'Palielināt',
+  videoPause: 'Apturēt video',
+  videoPlay: 'Atskaņot video',
+  videoAlt: 'Gatavas metāla bildes meistara rokās',
   prev: 'Iepriekšējais',
   next: 'Nākamais',
 };
@@ -793,6 +799,9 @@ const enX: typeof ruX = {
   sumPrintLed: '30 × 40 cm print with LED backlight',
   realPhoto: 'Real photo',
   zoomIn: 'Zoom in',
+  videoPause: 'Pause video',
+  videoPlay: 'Play video',
+  videoAlt: 'Finished metal prints held in the workshop',
   prev: 'Previous',
   next: 'Next',
 };

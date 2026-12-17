@@ -684,6 +684,44 @@ main {
   object-fit: cover;
   animation: settle 1.6s var(--ease) both;
 }
+/* Workshop video: a still underneath, the silent loop fades in over it. */
+.heroFrameVideo {
+  aspect-ratio: 4 / 5;
+}
+.heroFrame.heroFrameVideo::before {
+  content: none;
+}
+.heroFrameVideo video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+  pointer-events: none;
+}
+.heroFrameVideo video.on {
+  opacity: 1;
+}
+.heroFrameVideo img {
+  animation: none;
+}
+.videoToggle {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  bottom: 14px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--ink);
+  cursor: pointer;
+}
 .chip {
   position: absolute;
   display: flex;
@@ -2398,8 +2436,12 @@ input[type='range']::-moz-range-thumb {
   .heroFrame {
     aspect-ratio: 4 / 3.6;
   }
-  .heroFrame img {
+  .heroFrame img,
+  .heroFrame video {
     object-position: center 35%;
+  }
+  .heroFrameVideo {
+    aspect-ratio: 1;
   }
   .chip {
     padding: 9px 13px;

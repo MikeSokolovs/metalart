@@ -7,6 +7,15 @@ const nextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.join(__dirname, '../../'),
   poweredByHeader: false,
+  async headers() {
+    return [
+      // Kept by the browser for a month: give a changed video a new file name.
+      {
+        source: '/video/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }],
+      },
+    ];
+  },
   async redirects() {
     const byBrowserLanguage = (/** @type {string} */ lang) => ({
       source: '/',

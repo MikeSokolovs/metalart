@@ -8,6 +8,7 @@ import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { ContactForm } from './ContactForm';
 import { SellerInfo } from './SellerInfo';
+import { HeroVideo } from './HeroVideo';
 import { Logo } from './Logo';
 import { OrderBuilder } from './OrderBuilder';
 import { Reveal } from './Reveal';
@@ -15,7 +16,6 @@ import { Reveal } from './Reveal';
 /** Pixel size of the full-resolution files opened in the zoom viewer. */
 const FULL: Record<string, [number, number]> = {
   hero: [1856, 2304],
-  'home-couple': [1122, 1402],
   'home-wedding': [700, 560],
   'home-lake': [700, 560],
   'home-car': [700, 560],
@@ -41,14 +41,12 @@ function Pic({
   w,
   h,
   sizes,
-  eager,
 }: {
   name: string;
   alt: string;
   w: number;
   h: number;
   sizes: string;
-  eager?: boolean;
 }) {
   const { t } = useI18n();
   const full = FULL[name];
@@ -61,8 +59,7 @@ function Pic({
       width={w}
       height={h}
       alt={alt}
-      loading={eager ? 'eager' : 'lazy'}
-      fetchPriority={eager ? 'high' : undefined}
+      loading="lazy"
       decoding="async"
     />
   );
@@ -207,8 +204,8 @@ export function Home() {
           </div>
 
           <div className="heroArt">
-            <div className="heroFrame">
-              <Pic name="hero" alt={t.sumPrint} w={1600} h={1986} sizes="(max-width: 900px) 92vw, 46vw" eager />
+            <div className="heroFrame heroFrameVideo">
+              <HeroVideo alt={t.videoAlt} />
             </div>
             <div className="chip chipA">
               <span className="chipDot" aria-hidden>
@@ -336,7 +333,7 @@ export function Home() {
           <div className="gallery">
             <div className="galCol">
               <Reveal as="figure" className="shot zoomImg" delay={0}>
-                <Pic name="home-couple" alt={t.cap1} w={1122} h={1402} sizes="(max-width: 900px) 82vw, 24vw" />
+                <Pic name="hero" alt={t.sumPrintLed} w={1600} h={1986} sizes="(max-width: 900px) 82vw, 24vw" />
               </Reveal>
               <Reveal as="figure" className="shot zoomImg" delay={0}>
                 <Pic name="work-vinyl" alt={t.work2} w={1086} h={1448} sizes="(max-width: 900px) 82vw, 24vw" />
