@@ -2716,10 +2716,6 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* Seller details */
-.sellerInline {
-  display: block;
-  margin-top: 6px;
-}
 .legal .sellerList {
   list-style: none;
   padding: 0;

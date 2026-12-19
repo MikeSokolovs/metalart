@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
 import { ContactForm } from './ContactForm';
-import { SellerInfo } from './SellerInfo';
 import { HeroVideo } from './HeroVideo';
 import { Logo } from './Logo';
 import { OrderBuilder } from './OrderBuilder';
@@ -499,7 +498,6 @@ export function Home() {
           </nav>
           <span className="copy">
             © {new Date().getFullYear()} MetālaBilde · {t.footerMade}
-            <SellerInfo inline />
           </span>
         </div>
       </footer>
