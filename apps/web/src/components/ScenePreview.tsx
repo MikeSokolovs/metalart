@@ -9,7 +9,7 @@ import { HandThumb, HandVideo, type Clip } from './HandVideo';
 /** Filmed panels the photo is put on, by format. */
 export const CLIPS: Partial<Record<'PORTRAIT' | 'LANDSCAPE', Clip>> = {
   PORTRAIT: {
-    name: 'viz-hand-p',
+    name: 'viz-hand-p2',
     w: 600,
     h: 800,
     still: [
