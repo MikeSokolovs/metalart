@@ -524,6 +524,7 @@ export function OrderBuilder() {
                   title={t.vizTitle}
                   hint={t.vizHint}
                   ledNote={t.vizLedNote}
+                  videoLabel={t.vizVideo}
                 />
               )}
             </>

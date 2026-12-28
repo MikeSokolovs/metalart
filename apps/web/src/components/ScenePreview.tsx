@@ -4,6 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { logEvent, logOnce } from '../lib/log';
 import { grow, matrixFor, SCENES, type Scene } from '../lib/scenes';
 import type { Crop } from './Cropper';
+import { HandVideo, type Clip } from './HandVideo';
+
+/** Filmed panels the photo is put on, by format. */
+const CLIPS: Partial<Record<'PORTRAIT' | 'LANDSCAPE', Clip>> = {
+  PORTRAIT: { name: 'viz-hand-p', w: 600, h: 800 },
+};
+const VIDEO = 'video';
 
 /** Longest side of the copy used in the interiors: the full photo is too heavy to tilt. */
 const PREVIEW_SIDE = 1400;
@@ -126,6 +133,7 @@ export function ScenePreview({
   title,
   hint,
   ledNote,
+  videoLabel,
 }: {
   src: string;
   crop: Crop;
@@ -134,6 +142,7 @@ export function ScenePreview({
   title: string;
   hint: string;
   ledNote: string;
+  videoLabel: string;
 }) {
   const photo = useLightCopy(src);
   const scenes = useMemo(() => {
@@ -142,6 +151,9 @@ export function ScenePreview({
     return led ? [...all.filter((s) => s.led), ...all.filter((s) => !s.led)] : all;
   }, [orientation, led]);
   const [picked, setPicked] = useState<string | null>(null);
+  const clip = CLIPS[orientation];
+  // The clip opens first where there is one; a picked room replaces it.
+  const showClip = !!clip && (picked === null || picked === VIDEO);
   const current = scenes.find((s) => s.id === picked) ?? scenes[0];
 
   useEffect(() => {
@@ -152,14 +164,33 @@ export function ScenePreview({
   return (
     <div className="viz">
       <h4 className="vizTitle">{title}</h4>
-      <Stage key={current.id} scene={current} photo={photo} crop={crop} large />
-      <div className="vizThumbs">
+      {showClip && clip ? (
+        <HandVideo key={clip.name} clip={clip} photo={photo} crop={crop} />
+      ) : (
+        <Stage key={current.id} scene={current} photo={photo} crop={crop} large />
+      )}
+      <div className={`vizThumbs ${clip ? 'five' : ''}`}>
+        {clip && (
+          <button
+            type="button"
+            className={`vizThumb play ${showClip ? 'active' : ''}`}
+            aria-pressed={showClip}
+            aria-label={videoLabel}
+            onClick={() => {
+              setPicked(VIDEO);
+              logEvent('viz_pick', { scene: VIDEO });
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="vizPoster" src={`/video/${clip.name}.webp`} alt="" />
+          </button>
+        )}
         {scenes.map((s) => (
           <button
             key={s.id}
             type="button"
-            className={`vizThumb ${s.id === current.id ? 'active' : ''}`}
-            aria-pressed={s.id === current.id}
+            className={`vizThumb ${!showClip && s.id === current.id ? 'active' : ''}`}
+            aria-pressed={!showClip && s.id === current.id}
             onClick={() => {
               setPicked(s.id);
               logEvent('viz_pick', { scene: s.id });
@@ -169,7 +200,7 @@ export function ScenePreview({
           </button>
         ))}
       </div>
-      <p className="tip">{current.led && !led ? ledNote : hint}</p>
+      <p className="tip">{!showClip && current.led && !led ? ledNote : hint}</p>
     </div>
   );
 }
