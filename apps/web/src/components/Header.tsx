@@ -15,7 +15,6 @@ export function Header() {
   const count = useCart().items.length;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -44,16 +43,9 @@ export function Header() {
   }, []);
   const closeAccount = () => accountRef.current?.removeAttribute('open');
 
-  // Lock page scroll while the mobile menu is open.
-  useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [open]);
-
   // Same page in another language: swap the first path segment.
-  const inLocale = (l: string) => pathname.replace(/^\/[a-z]{2}(?=\/|$)/, `/${l}`);
+  const inLocale = (l: string) =>
+    pathname.replace(/^\/[a-z]{2}(?=\/|$)/, `/${l}`);
 
   const links = [
     [href('#how'), t.navHow],
@@ -61,6 +53,40 @@ export function Header() {
     [href('#delivery'), t.navDelivery],
     [href('#faq'), t.navFaq],
   ] as const;
+
+  // The link of the section now under the header is marked while the page scrolls.
+  const [active, setActive] = useState('');
+  const rowRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const spy = () => {
+      const line = (document.querySelector('.header')?.clientHeight ?? 0) + 40;
+      let now = '';
+      document
+        .querySelectorAll<HTMLElement>('main section[id]')
+        .forEach((el) => {
+          if (el.getBoundingClientRect().top <= line) now = el.id;
+        });
+      setActive(now);
+    };
+    spy();
+    window.addEventListener('scroll', spy, { passive: true });
+    window.addEventListener('resize', spy);
+    return () => {
+      window.removeEventListener('scroll', spy);
+      window.removeEventListener('resize', spy);
+    };
+  }, [pathname]);
+  const isActive = (to: string) => !!active && to.endsWith(`#${active}`);
+  // On a phone the row scrolls sideways so the marked link stays in view.
+  useEffect(() => {
+    const row = rowRef.current;
+    const link = row?.querySelector<HTMLElement>('a.active');
+    if (!row || !link || !row.clientWidth) return;
+    row.scrollTo({
+      left: link.offsetLeft - (row.clientWidth - link.offsetWidth) / 2,
+      behavior: 'smooth',
+    });
+  }, [active]);
 
   const langSwitch = (
     <div className="lang" role="group" aria-label="Language">
@@ -82,28 +108,40 @@ export function Header() {
     <>
       <header className={`header ${scrolled ? 'scrolled' : ''}`}>
         <div className="headerBar">
-          <Link href={href()} aria-label="MetālaBilde" onClick={() => setOpen(false)}>
+          <Link href={href()} aria-label="MetālaBilde">
             <Logo />
           </Link>
           <nav className="nav" aria-label="Main">
             {links.map(([to, label]) => (
-              <Link key={to} href={to}>
+              <Link
+                key={to}
+                href={to}
+                className={isActive(to) ? 'active' : undefined}
+                aria-current={isActive(to) ? 'location' : undefined}
+              >
                 {label}
               </Link>
             ))}
           </nav>
           <div className="headerRight">
             {langSwitch}
-            <div className="deskOnly headerAccount">
+            {/* Signing in on a phone is offered at checkout; the account menu shows everywhere. */}
+            <div className={`headerAccount ${user ? '' : 'deskOnly'}`}>
               {ready &&
                 (user ? (
                   <details className="account" ref={accountRef}>
                     <summary aria-label={user.email}>
                       {user.picture ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={user.picture} alt="" referrerPolicy="no-referrer" />
+                        <img
+                          src={user.picture}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                        />
                       ) : (
-                        <span className="avatar">{user.email[0].toUpperCase()}</span>
+                        <span className="avatar">
+                          {user.email[0].toUpperCase()}
+                        </span>
                       )}
                     </summary>
                     <div className="accountMenu">
@@ -126,62 +164,32 @@ export function Header() {
                   <GoogleSignIn locale={locale} />
                 ))}
             </div>
-            <Link className="btn btnSmall deskOnly" href={href('#order')}>
-              {t.navOrder}
-            </Link>
             <button
               type="button"
               className="cartBtn"
               aria-label={t.cartTitle}
-              onClick={() => {
-                setOpen(false);
-                cart.show(true);
-              }}
+              onClick={() => cart.show(true)}
             >
               <i aria-hidden />
               {count > 0 && <span>{count}</span>}
             </button>
-            <button
-              type="button"
-              className={`burger ${open ? 'open' : ''}`}
-              aria-label={open ? t.close : t.menu}
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-            >
-              <span />
-              <span />
-            </button>
           </div>
         </div>
-      </header>
-
-      <div className={`sheet ${open ? 'open' : ''}`} aria-hidden={!open}>
-        <nav className="sheetNav" aria-label="Mobile">
-          {links.map(([to, label], i) => (
-            <Link key={to} href={to} onClick={() => setOpen(false)} style={{ transitionDelay: `${60 + i * 40}ms` }}>
+        {/* On a phone the sections are a row under the bar that scrolls sideways. */}
+        <nav className="navRow" aria-label="Mobile" ref={rowRef}>
+          {links.map(([to, label]) => (
+            <Link
+              key={to}
+              href={to}
+              className={isActive(to) ? 'active' : undefined}
+              aria-current={isActive(to) ? 'location' : undefined}
+            >
               {label}
             </Link>
           ))}
-          {user && (
-            <Link href={href('/orders')} onClick={() => setOpen(false)} style={{ transitionDelay: '220ms' }}>
-              {t.myOrders}
-            </Link>
-          )}
+          {user && <Link href={href('/orders')}>{t.myOrders}</Link>}
         </nav>
-        <div className="sheetFoot">
-          {ready &&
-            (user ? (
-              <button type="button" className="btn btnGhost" onClick={logout}>
-                {t.logout} · {user.email}
-              </button>
-            ) : (
-              open && <GoogleSignIn locale={locale} size="large" />
-            ))}
-          <Link className="btn btnLarge" href={href('#order')} onClick={() => setOpen(false)}>
-            {t.heroCta}
-          </Link>
-        </div>
-      </div>
+      </header>
     </>
   );
 }
