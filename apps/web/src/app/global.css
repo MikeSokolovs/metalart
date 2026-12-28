@@ -2756,14 +2756,14 @@ input[type='range']::-moz-range-thumb {
   transform-origin: var(--viz-origin, 50% 50%);
 }
 .vizWorld.moving .vizCam {
-  animation: vizCam 9s ease-in-out infinite alternate;
+  animation: vizCam 8s ease-in-out infinite alternate;
 }
 @keyframes vizCam {
   from {
-    transform: scale(1);
+    transform: scale(var(--viz-from, 1));
   }
   to {
-    transform: scale(1.14);
+    transform: scale(var(--viz-to, 1.14));
   }
 }
 .vizRoom {
@@ -2804,6 +2804,10 @@ input[type='range']::-moz-range-thumb {
     radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 60%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.1));
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+/* No window light in the evening rooms, only a faint sheen. */
+.vizPanel.evening::after {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.08));
 }
 .vizThumbs {
   display: grid;

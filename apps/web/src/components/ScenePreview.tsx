@@ -69,13 +69,15 @@ function Stage({
 
   // The panel is drawn in the picture's own pixels and scaled with it.
   const quad = useMemo(
-    () => grow(scene.quad, 0.012).map(([x, y]) => [x * scene.w, y * scene.h]) as Scene['quad'],
+    () => grow(scene.quad, 0.003).map(([x, y]) => [x * scene.w, y * scene.h]) as Scene['quad'],
     [scene],
   );
   const pw = Math.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1]);
   const ph = Math.hypot(quad[3][0] - quad[0][0], quad[3][1] - quad[0][1]);
   const cx = ((quad[0][0] + quad[2][0]) / 2 / scene.w) * 100;
   const cy = ((quad[0][1] + quad[2][1]) / 2 / scene.h) * 100;
+  // The camera comes close enough for the panel to take about 60% of the width.
+  const zoomTo = Math.min(2, Math.max(1.15, 0.6 / (pw / scene.w)));
 
   return (
     <div
@@ -95,12 +97,14 @@ function Stage({
           transform: `scale(${k})`,
           visibility: k ? 'visible' : 'hidden',
           ['--viz-origin' as string]: `${cx}% ${cy}%`,
+          ['--viz-from' as string]: 1 + (zoomTo - 1) * 0.4,
+          ['--viz-to' as string]: zoomTo,
         }}
       >
         <div className="vizCam">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="vizRoom" src={`/img/${scene.img}.webp`} alt="" width={scene.w} height={scene.h} />
-          <div className="vizPanel" style={{ width: pw, height: ph, transform: matrixFor(pw, ph, quad) }}>
+          <div className={`vizPanel ${scene.led ? 'evening' : ''}`} style={{ width: pw, height: ph, transform: matrixFor(pw, ph, quad) }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={photo}

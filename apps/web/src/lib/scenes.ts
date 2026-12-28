@@ -14,20 +14,22 @@ export interface Scene {
 }
 
 /**
- * Interiors where the visitor's photo is put on the panel. The corners were
- * measured on the pictures; a new picture needs its own four points.
+ * Interiors where the visitor's photo is put on the panel. Each picture was
+ * generated with a green panel; the corners were found from the green and the
+ * face was painted dark, so nothing foreign shows under the photo.
  */
 export const SCENES: Record<'PORTRAIT' | 'LANDSCAPE', Scene[]> = {
   PORTRAIT: [
-    { id: 'p-wall', img: 'home-couple', w: 1122, h: 1402, quad: [[0.3343, 0.158], [0.785, 0.1224], [0.785, 0.738], [0.3343, 0.7096]] },
-    { id: 'p-room', img: 'home-scale', w: 1086, h: 1448, quad: [[0.3935, 0.2545], [0.6538, 0.2776], [0.6549, 0.588], [0.3935, 0.5859]] },
-    { id: 'p-led', img: 'hero', w: 1600, h: 1986, led: true, quad: [[0.3215, 0.1415], [0.7285, 0.175], [0.7285, 0.659], [0.3215, 0.675]] },
+    { id: 'p-chair', img: 'viz-p-chair', w: 1200, h: 1607, quad: [[0.4414, 0.289], [0.7124, 0.2706], [0.712, 0.5848], [0.4417, 0.5838]] },
+    { id: 'p-dining', img: 'viz-p-dining', w: 1200, h: 1607, quad: [[0.4972, 0.246], [0.7902, 0.2167], [0.7902, 0.5984], [0.4972, 0.5888]] },
+    { id: 'p-bed', img: 'viz-p-bed', w: 1200, h: 1607, quad: [[0.3181, 0.1737], [0.6825, 0.1737], [0.6825, 0.5421], [0.3181, 0.5421]] },
+    { id: 'p-led', img: 'viz-p-led', w: 1200, h: 1607, led: true, quad: [[0.4877, 0.2037], [0.8614, 0.1631], [0.8625, 0.5733], [0.4877, 0.5647]] },
   ],
   LANDSCAPE: [
-    { id: 'l-wall', img: 'home-wedding', w: 700, h: 560, quad: [[0.229, 0.184], [0.812, 0.115], [0.812, 0.801], [0.229, 0.754]] },
-    { id: 'l-shelf', img: 'home-lake', w: 700, h: 560, quad: [[0.17, 0.185], [0.78, 0.112], [0.78, 0.82], [0.172, 0.775]] },
-    { id: 'l-sun', img: 'home-beach', w: 700, h: 560, quad: [[0.131, 0.125], [0.759, 0.196], [0.759, 0.788], [0.131, 0.798]] },
-    { id: 'l-dark', img: 'home-car', w: 700, h: 560, quad: [[0.224, 0.188], [0.842, 0.128], [0.842, 0.777], [0.224, 0.763]] },
+    { id: 'l-sofa', img: 'viz-l-sofa', w: 1600, h: 1195, quad: [[0.4254, 0.2116], [0.7488, 0.1955], [0.7488, 0.5272], [0.4254, 0.5238]] },
+    { id: 'l-bed', img: 'viz-l-bed', w: 1600, h: 1195, quad: [[0.3442, 0.2337], [0.6475, 0.2081], [0.6475, 0.5743], [0.3442, 0.568]] },
+    { id: 'l-console', img: 'viz-l-console', w: 1600, h: 1195, quad: [[0.4392, 0.2277], [0.7858, 0.2261], [0.7858, 0.5932], [0.4392, 0.5932]] },
+    { id: 'l-led', img: 'viz-l-led', w: 1600, h: 1195, led: true, quad: [[0.255, 0.2185], [0.605, 0.2439], [0.605, 0.5905], [0.255, 0.5999]] },
   ],
 };
 
