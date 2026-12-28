@@ -453,16 +453,30 @@ export function OrderBuilder() {
 
           {photo && (
             <>
-              <div className={`cropWrap ${orientation === 'PORTRAIT' ? 'portrait' : ''}`}>
-                <Cropper
-                  src={photo.url}
-                  natural={photo.natural}
-                  aspect={aspectOf(orientation)}
-                  view={view}
-                  onChange={setView}
-                />
-              </div>
-              <p className="tip">{t.cropHint}</p>
+              <ScenePreview
+                src={photo.url}
+                crop={crop}
+                orientation={orientation}
+                led={led}
+                main={
+                  <div className={`cropWrap ${orientation === 'PORTRAIT' ? 'portrait' : ''}`}>
+                    <Cropper
+                      src={photo.url}
+                      natural={photo.natural}
+                      aspect={aspectOf(orientation)}
+                      view={view}
+                      onChange={setView}
+                    />
+                  </div>
+                }
+                mainHint={t.cropHint}
+                mainLabel={t.vizPhoto}
+                hint={t.vizHint}
+                ledNote={t.vizLedNote}
+                videoLabel={t.vizVideo}
+                prevLabel={t.vizPrev}
+                nextLabel={t.vizNext}
+              />
 
               <div className="formatRow" role="group" aria-label={t.orientation}>
                 {(['PORTRAIT', 'LANDSCAPE'] as const).map((o) => (
@@ -514,19 +528,6 @@ export function OrderBuilder() {
               <button type="button" className="link" onClick={openPicker}>
                 {t.changePhoto}
               </button>
-
-              {crop && (
-                <ScenePreview
-                  src={photo.url}
-                  crop={crop}
-                  orientation={orientation}
-                  led={led}
-                  title={t.vizTitle}
-                  hint={t.vizHint}
-                  ledNote={t.vizLedNote}
-                  videoLabel={t.vizVideo}
-                />
-              )}
             </>
           )}
         </div>

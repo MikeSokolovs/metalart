@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { logEvent, logOnce } from '../lib/log';
 import { grow, matrixFor, SCENES, type Scene } from '../lib/scenes';
 import type { Crop } from './Cropper';
@@ -21,6 +21,7 @@ const CLIPS: Partial<Record<'PORTRAIT' | 'LANDSCAPE', Clip>> = {
   },
 };
 const VIDEO = 'video';
+const MAIN = 'photo';
 
 /** Longest side of the copy used in the interiors: the full photo is too heavy to tilt. */
 const PREVIEW_SIDE = 1400;
@@ -134,25 +135,37 @@ function Stage({
   );
 }
 
-/** The visitor's own photo shown in interiors, right after it is chosen. */
+/**
+ * Gallery of the chosen photo: the picture itself, where it is moved and scaled,
+ * then the same picture in hands and in interiors.
+ */
 export function ScenePreview({
   src,
   crop,
   orientation,
   led,
-  title,
+  main,
+  mainHint,
+  mainLabel,
   hint,
   ledNote,
   videoLabel,
+  prevLabel,
+  nextLabel,
 }: {
   src: string;
-  crop: Crop;
+  crop: Crop | null;
   orientation: 'PORTRAIT' | 'LANDSCAPE';
   led: boolean;
-  title: string;
+  /** First slide: the picture with its crop controls. */
+  main: ReactNode;
+  mainHint: string;
+  mainLabel: string;
   hint: string;
   ledNote: string;
   videoLabel: string;
+  prevLabel: string;
+  nextLabel: string;
 }) {
   const photo = useLightCopy(src);
   const scenes = useMemo(() => {
@@ -160,56 +173,90 @@ export function ScenePreview({
     // With the light option chosen, the lit interior comes first.
     return led ? [...all.filter((s) => s.led), ...all.filter((s) => !s.led)] : all;
   }, [orientation, led]);
-  const [picked, setPicked] = useState<string | null>(null);
   const clip = CLIPS[orientation];
-  // The clip opens first where there is one; a picked room replaces it.
-  const showClip = !!clip && (picked === null || picked === VIDEO);
-  const current = scenes.find((s) => s.id === picked) ?? scenes[0];
+  const ready = !!photo && !!crop;
+  const ids = useMemo(
+    () => (ready ? [MAIN, ...(clip ? [VIDEO] : []), ...scenes.map((s) => s.id)] : [MAIN]),
+    [ready, clip, scenes],
+  );
+  const [picked, setPicked] = useState<string>(MAIN);
+  // A slide of the other format does not exist after the format is changed.
+  const at = ids.includes(picked) ? picked : MAIN;
+  const scene = scenes.find((s) => s.id === at);
 
   useEffect(() => {
-    if (photo) logOnce('viz_shown');
-  }, [photo]);
+    if (ready) logOnce('viz_shown');
+  }, [ready]);
 
-  if (!photo) return null;
+  const go = (id: string) => {
+    setPicked(id);
+    logEvent('viz_pick', { scene: id });
+  };
+  const step = (by: number) => go(ids[(ids.indexOf(at) + by + ids.length) % ids.length]);
+
   return (
     <div className="viz">
-      <h4 className="vizTitle">{title}</h4>
-      {showClip && clip ? (
-        <HandVideo key={clip.name} clip={clip} photo={photo} crop={crop} />
-      ) : (
-        <Stage key={current.id} scene={current} photo={photo} crop={crop} large />
-      )}
-      <div className={`vizThumbs ${clip ? 'five' : ''}`}>
-        {clip && (
-          <button
-            type="button"
-            className={`vizThumb play ${showClip ? 'active' : ''}`}
-            aria-pressed={showClip}
-            aria-label={videoLabel}
-            onClick={() => {
-              setPicked(VIDEO);
-              logEvent('viz_pick', { scene: VIDEO });
-            }}
-          >
-            <HandThumb clip={clip} photo={photo} crop={crop} />
-          </button>
+      <div className="vizSlide">
+        {/* The crop slide stays mounted, so the picture keeps its place while others are viewed. */}
+        <div hidden={at !== MAIN}>{main}</div>
+        {ready && at === VIDEO && clip && <HandVideo key={clip.name} clip={clip} photo={photo} crop={crop} />}
+        {ready && scene && <Stage key={scene.id} scene={scene} photo={photo} crop={crop} large />}
+        {ids.length > 1 && (
+          <>
+            <button type="button" className="vizNav prev" aria-label={prevLabel} onClick={() => step(-1)} />
+            <button type="button" className="vizNav next" aria-label={nextLabel} onClick={() => step(1)} />
+          </>
         )}
-        {scenes.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className={`vizThumb ${!showClip && s.id === current.id ? 'active' : ''}`}
-            aria-pressed={!showClip && s.id === current.id}
-            onClick={() => {
-              setPicked(s.id);
-              logEvent('viz_pick', { scene: s.id });
-            }}
-          >
-            <Stage scene={s} photo={photo} crop={crop} />
-          </button>
-        ))}
       </div>
-      <p className="tip">{!showClip && current.led && !led ? ledNote : hint}</p>
+      {ready && (
+        <div className="vizThumbs" style={{ gridTemplateColumns: `repeat(${ids.length}, minmax(0, 1fr))` }}>
+          <button
+            type="button"
+            className={`vizThumb ${at === MAIN ? 'active' : ''}`}
+            aria-pressed={at === MAIN}
+            aria-label={mainLabel}
+            onClick={() => go(MAIN)}
+          >
+            <span className="vizFlat" style={{ aspectRatio: orientation === 'PORTRAIT' ? '3 / 4' : '4 / 3' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={photo}
+                alt=""
+                draggable={false}
+                style={{
+                  width: `${100 / crop.w}%`,
+                  height: `${100 / crop.h}%`,
+                  left: `${(-crop.x / crop.w) * 100}%`,
+                  top: `${(-crop.y / crop.h) * 100}%`,
+                }}
+              />
+            </span>
+          </button>
+          {clip && (
+            <button
+              type="button"
+              className={`vizThumb play ${at === VIDEO ? 'active' : ''}`}
+              aria-pressed={at === VIDEO}
+              aria-label={videoLabel}
+              onClick={() => go(VIDEO)}
+            >
+              <HandThumb clip={clip} photo={photo} crop={crop} />
+            </button>
+          )}
+          {scenes.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={`vizThumb ${s.id === at ? 'active' : ''}`}
+              aria-pressed={s.id === at}
+              onClick={() => go(s.id)}
+            >
+              <Stage scene={s} photo={photo} crop={crop} />
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="tip">{at === MAIN ? mainHint : scene?.led && !led ? ledNote : hint}</p>
     </div>
   );
 }

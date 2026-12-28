@@ -2724,9 +2724,7 @@ input[type='range']::-moz-range-thumb {
 
 /* The visitor's photo in interiors */
 .viz {
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+  min-width: 0;
 }
 .vizTitle {
   margin: 0 0 12px;
@@ -2740,7 +2738,7 @@ input[type='range']::-moz-range-thumb {
   border-radius: 12px;
   background: #e9e3d6;
 }
-.viz > .vizStage {
+.vizSlide > .vizStage {
   margin-inline: auto;
   box-shadow: 0 0 0 1px rgba(23, 20, 15, 0.1);
 }
@@ -2863,4 +2861,42 @@ input[type='range']::-moz-range-thumb {
   display: block;
   width: 100%;
   border-radius: 10px;
+}
+
+/* Gallery of the chosen photo. */
+.vizSlide {
+  position: relative;
+}
+.vizNav {
+  position: absolute;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.92)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317140f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")
+    center / 20px no-repeat;
+  box-shadow: 0 2px 10px rgba(23, 20, 15, 0.18);
+}
+.vizNav.next {
+  right: 0;
+}
+.vizNav.prev {
+  left: 0;
+  transform: scaleX(-1);
+}
+.vizFlat {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  margin-inline: 12%;
+}
+.vizFlat img {
+  position: absolute;
+  max-width: none;
 }
