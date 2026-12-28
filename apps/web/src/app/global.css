@@ -3623,9 +3623,6 @@ input[type='range']::-moz-range-thumb {
   background: var(--ink);
   color: #fff;
 }
-.navRow {
-  position: relative;
-}
 
 /* On a phone every advantage tile takes the full width: two in a row were too narrow. */
 @media (max-width: 640px) {
@@ -3693,4 +3690,9 @@ input[type='range']::-moz-range-thumb {
   .headerBar:has(.account) .logoWord {
     display: none;
   }
+}
+
+/* The account menu opens over the row of sections. */
+.accountMenu {
+  z-index: 5;
 }
