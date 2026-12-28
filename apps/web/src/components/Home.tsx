@@ -192,10 +192,6 @@ export function Home() {
                 <dd>{t.statSize}</dd>
               </div>
               <div>
-                <dt>{money(pricing.printCents)}</dt>
-                <dd>{t.statPrice}</dd>
-              </div>
-              <div>
                 <dt>{t.statDaysValue}</dt>
                 <dd>{t.statDays}</dd>
               </div>
@@ -211,10 +207,6 @@ export function Home() {
                 ✓
               </span>
               {t.chipReady}
-            </div>
-            <div className="chip chipB">
-              <small>{t.heroFrom}</small>
-              <b>{money(pricing.printCents)}</b>
             </div>
           </div>
         </div>
