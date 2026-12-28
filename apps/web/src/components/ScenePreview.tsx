@@ -176,12 +176,13 @@ export function ScenePreview({
   const clip = CLIPS[orientation];
   const ready = !!photo && !!crop;
   const ids = useMemo(
-    () => (ready ? [MAIN, ...(clip ? [VIDEO] : []), ...scenes.map((s) => s.id)] : [MAIN]),
+    () => (ready ? [...(clip ? [VIDEO] : []), MAIN, ...scenes.map((s) => s.id)] : [MAIN]),
     [ready, clip, scenes],
   );
-  const [picked, setPicked] = useState<string>(MAIN);
+  const [picked, setPicked] = useState<string | null>(null);
+  // Until a slide is picked the first one shows: the clip where there is one.
   // A slide of the other format does not exist after the format is changed.
-  const at = ids.includes(picked) ? picked : MAIN;
+  const at = picked && ids.includes(picked) ? picked : ids[0];
   const scene = scenes.find((s) => s.id === at);
 
   useEffect(() => {
@@ -210,6 +211,17 @@ export function ScenePreview({
       </div>
       {ready && (
         <div className="vizThumbs" style={{ gridTemplateColumns: `repeat(${ids.length}, minmax(0, 1fr))` }}>
+          {clip && (
+            <button
+              type="button"
+              className={`vizThumb play ${at === VIDEO ? 'active' : ''}`}
+              aria-pressed={at === VIDEO}
+              aria-label={videoLabel}
+              onClick={() => go(VIDEO)}
+            >
+              <HandThumb clip={clip} photo={photo} crop={crop} />
+            </button>
+          )}
           <button
             type="button"
             className={`vizThumb ${at === MAIN ? 'active' : ''}`}
@@ -232,17 +244,6 @@ export function ScenePreview({
               />
             </span>
           </button>
-          {clip && (
-            <button
-              type="button"
-              className={`vizThumb play ${at === VIDEO ? 'active' : ''}`}
-              aria-pressed={at === VIDEO}
-              aria-label={videoLabel}
-              onClick={() => go(VIDEO)}
-            >
-              <HandThumb clip={clip} photo={photo} crop={crop} />
-            </button>
-          )}
           {scenes.map((s) => (
             <button
               key={s.id}
