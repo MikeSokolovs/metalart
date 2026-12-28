@@ -3652,3 +3652,45 @@ input[type='range']::-moz-range-thumb {
     margin: 0;
   }
 }
+
+/* Round buttons in the header keep their shape when the bar is tight. */
+.cartBtn,
+.headerAccount,
+.account summary img,
+.avatar,
+.lang {
+  flex: none;
+}
+@media (max-width: 520px) {
+  .headerBar {
+    gap: 10px;
+  }
+  .headerRight {
+    gap: 8px;
+  }
+  .logo {
+    gap: 6px;
+  }
+  .logo img {
+    width: 24px;
+    height: 24px;
+  }
+  .logoWord {
+    font-size: 18.5px;
+  }
+  .lang a {
+    min-width: 30px;
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+  .cartBtn {
+    width: 40px;
+    height: 40px;
+  }
+}
+/* The narrowest phones, signed in: the mark alone leaves room for the avatar. */
+@media (max-width: 350px) {
+  .headerBar:has(.account) .logoWord {
+    display: none;
+  }
+}
