@@ -12,6 +12,7 @@ import {
 } from '../lib/api';
 import { heicToJpeg, isHeic, isIos } from '../lib/heic';
 import { errorText, logEvent, logOnce } from '../lib/log';
+import { ScenePreview } from './ScenePreview';
 import { track } from './Analytics';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
@@ -513,6 +514,18 @@ export function OrderBuilder() {
               <button type="button" className="link" onClick={openPicker}>
                 {t.changePhoto}
               </button>
+
+              {crop && (
+                <ScenePreview
+                  src={photo.url}
+                  crop={crop}
+                  orientation={orientation}
+                  led={led}
+                  title={t.vizTitle}
+                  hint={t.vizHint}
+                  ledNote={t.vizLedNote}
+                />
+              )}
             </>
           )}
         </div>
