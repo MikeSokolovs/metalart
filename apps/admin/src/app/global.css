@@ -582,3 +582,8 @@ code {
 .notifyNote {
   margin: 12px 0 18px;
 }
+
+.pictures {
+  display: grid;
+  gap: 16px;
+}

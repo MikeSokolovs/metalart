@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Order } from '@prisma/client';
+import { picturesOf } from '../orders/order.util';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import PDFDocument from 'pdfkit';
@@ -214,12 +215,12 @@ function render(o: Order, no: number, seller: Seller): Promise<Buffer> {
     y += 10;
 
     const items: [string, number][] = [
-      [
-        o.led
+      ...picturesOf(o).map((p): [string, number] => [
+        p.led
           ? 'Foto uz metāla 30 × 40 cm ar LED apgaismojumu'
           : 'Foto uz metāla 30 × 40 cm',
-        o.priceCents,
-      ],
+        p.priceCents,
+      ]),
       [
         {
           OMNIVA_LOCKER: 'Piegāde: Omniva pakomāts',

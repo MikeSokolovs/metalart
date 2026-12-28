@@ -3,7 +3,7 @@ import { SITE_URL } from '../lib/dict';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/*/orders'] }],
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/*/orders', '/*/cart', '/*/checkout'] }],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

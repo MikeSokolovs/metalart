@@ -41,12 +41,18 @@ export class FilesController {
     if (!this.storage.verify(orderId, fileKind, Number(exp), sig ?? '')) {
       throw new ForbiddenException('Link expired');
     }
-    const order = await this.prisma.order.findUnique({ where: { id: orderId } });
-    if (!order) throw new NotFoundException();
+    // The id is the order's for its first picture and the item's for the others.
+    const first = await this.prisma.order.findUnique({ where: { id: orderId } });
+    const item = first
+      ? null
+      : await this.prisma.orderItem.findUnique({ where: { id: orderId }, include: { order: true } });
+    if (!first && !item) throw new NotFoundException();
+    const order = first ?? item!;
+    const number = first ? first.number : item!.order.number;
 
     res.setHeader('Cache-Control', 'private, max-age=600');
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    const code = orderCode(order.number);
+    const code = orderCode(number) + (item ? `-${item.position}` : '');
 
     if (fileKind === 'preview') {
       res.type('image/jpeg');

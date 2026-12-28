@@ -367,10 +367,6 @@ export function Home() {
       {/* ── Order ────────────────────────────────────────────────────── */}
       <section id="order" className="section sectionTint" ref={orderRef}>
         <div className="wrap">
-          <Reveal className="sectionHead">
-            <h2 className="sectionTitle">{t.orderTitle}</h2>
-            <p className="sectionSub">{t.orderSub}</p>
-          </Reveal>
           <Reveal>
             <OrderBuilder />
           </Reveal>

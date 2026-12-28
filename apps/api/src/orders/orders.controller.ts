@@ -12,11 +12,11 @@ import {
   Query,
   Req,
   Res,
-  UploadedFile,
+  UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import type { RawBodyRequest } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { join } from 'node:path';
@@ -28,7 +28,7 @@ import {
   OptionalAuthGuard,
 } from '../auth/guards';
 import { config } from '../config';
-import { OrdersService } from './orders.service';
+import { MAX_PICTURES, OrdersService } from './orders.service';
 
 /** Small in-memory limiter so nobody can fill the disk with uploads. */
 const WINDOW_MS = 60 * 60 * 1000;
@@ -68,19 +68,19 @@ export class OrdersController {
   @Post()
   @UseGuards(OptionalAuthGuard)
   @UseInterceptors(
-    FileInterceptor('photo', {
+    FilesInterceptor('photo', MAX_PICTURES, {
       dest: join(config.uploadDir, 'tmp'),
-      limits: { fileSize: config.maxPhotoBytes, files: 1 },
+      limits: { fileSize: config.maxPhotoBytes, files: MAX_PICTURES },
     }),
   )
   create(
-    @UploadedFile() file: Express.Multer.File | undefined,
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
     @Body('data') data: string,
     @CurrentUser() user: SessionUser | null,
     @Req() req: Request,
   ) {
     rateLimit(req.ip ?? 'unknown');
-    return this.orders.create(file, data, user);
+    return this.orders.create(files, data, user);
   }
 
   @Get('mine')

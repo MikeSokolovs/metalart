@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Geologica, Onest } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { CartDrawer } from '../../components/CartDrawer';
 import { Header } from '../../components/Header';
 import { Providers } from '../../components/Providers';
 import { DICTS, HREFLANG, LOCALES, SITE_URL, isLocale } from '../../lib/dict';
@@ -77,6 +78,7 @@ export default async function LocaleLayout({
         <Providers locale={locale}>
           <Header />
           {children}
+          <CartDrawer />
         </Providers>
       </body>
     </html>

@@ -1,3 +1,5 @@
+import type { Order as OrderRow, OrderItem } from '@prisma/client';
+
 export const orderCode = (number: number) => `MA-${1000 + number}`;
 
 interface CropSource {
@@ -16,4 +18,32 @@ export function cropPixels(o: CropSource) {
   const width = Math.max(1, Math.min(Math.round(o.cropW * o.photoWidth), o.photoWidth - left));
   const height = Math.max(1, Math.min(Math.round(o.cropH * o.photoHeight), o.photoHeight - top));
   return { left, top, width, height };
+}
+
+/** An order with its pictures after the first one. */
+export type Order = OrderRow & { items: OrderItem[] };
+
+/**
+ * Every picture of an order in its order: the first from the order's own
+ * columns, the rest from its items. fileId is what a file link is signed for.
+ */
+export function picturesOf(o: OrderRow & { items?: OrderItem[] }) {
+  const items = o.items ?? [];
+  const first = {
+    fileId: o.id,
+    position: 1,
+    orientation: o.orientation,
+    led: o.led,
+    cropX: o.cropX,
+    cropY: o.cropY,
+    cropW: o.cropW,
+    cropH: o.cropH,
+    photoOriginalName: o.photoOriginalName,
+    photoBytes: o.photoBytes,
+    photoWidth: o.photoWidth,
+    photoHeight: o.photoHeight,
+    lowResolution: o.lowResolution,
+    priceCents: o.priceCents - items.reduce((sum, i) => sum + i.priceCents, 0),
+  };
+  return [first, ...items.map((i) => ({ ...i, fileId: i.id }))];
 }

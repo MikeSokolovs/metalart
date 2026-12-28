@@ -123,9 +123,13 @@ export default function OrdersPage() {
                   </Link>
                   <div className="muted small">{dateTime(o.createdAt)}</div>
                   <div className="muted small">
-                    {o.orientation === 'PORTRAIT' ? '30 × 40 верт.' : '40 × 30 гориз.'}
-                    {o.led ? ' · LED' : ''}
-                    {o.lowResolution && <span className="warn"> · низкое разрешение</span>}
+                    {o.pictures.length > 1
+                      ? `картин: ${o.pictures.length}`
+                      : o.orientation === 'PORTRAIT'
+                        ? '30 × 40 верт.'
+                        : '40 × 30 гориз.'}
+                    {o.pictures.some((p) => p.led) ? ' · LED' : ''}
+                    {o.pictures.some((p) => p.lowResolution) && <span className="warn"> · низкое разрешение</span>}
                   </div>
                 </td>
                 <td>

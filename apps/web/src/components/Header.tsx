@@ -1,5 +1,6 @@
 'use client';
 
+import { cart, useCart } from '../lib/cart';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -11,6 +12,7 @@ import { Logo } from './Logo';
 export function Header() {
   const { t, locale, href } = useI18n();
   const { user, ready, logout } = useSession();
+  const count = useCart().items.length;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -127,6 +129,18 @@ export function Header() {
             <Link className="btn btnSmall deskOnly" href={href('#order')}>
               {t.navOrder}
             </Link>
+            <button
+              type="button"
+              className="cartBtn"
+              aria-label={t.cartTitle}
+              onClick={() => {
+                setOpen(false);
+                cart.show(true);
+              }}
+            >
+              <i aria-hidden />
+              {count > 0 && <span>{count}</span>}
+            </button>
             <button
               type="button"
               className={`burger ${open ? 'open' : ''}`}

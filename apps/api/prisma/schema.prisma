@@ -97,11 +97,44 @@ model Order {
   trackingNumber String?
   adminNote      String?
 
+  // Pictures after the first one. The first picture is in the columns above;
+  // priceCents is the sum of all pictures.
+  items OrderItem[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([status, createdAt])
   @@index([userId])
+}
+
+// One more picture in the same order (the second, the third and so on).
+model OrderItem {
+  id       String @id @default(cuid())
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId  String
+  // 2 for the second picture of the order, 3 for the third.
+  position Int
+
+  orientation Orientation
+  led         Boolean     @default(false)
+  cropX       Float
+  cropY       Float
+  cropW       Float
+  cropH       Float
+
+  photoKey          String
+  photoOriginalName String
+  photoMime         String
+  photoBytes        Int
+  photoWidth        Int
+  photoHeight       Int
+  lowResolution     Boolean @default(false)
+  previewKey        String
+
+  priceCents Int
+
+  @@index([orderId])
 }
 
 /// Admins added from the admin panel, on top of the ADMIN_EMAILS variable.

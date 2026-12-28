@@ -76,9 +76,7 @@ export default function OrderPage() {
     paymentStatus !== order.paymentStatus ||
     tracking.trim() !== (order.trackingNumber ?? '') ||
     note.trim() !== (order.adminNote ?? '');
-  const mb = (order.photoBytes / 1024 / 1024).toFixed(1);
-  const { cropPixels: px } = order;
-  const dpi = Math.round(Math.min(px.width, px.height) / (30 / 2.54));
+  const many = order.pictures.length > 1;
 
   return (
     <>
@@ -97,42 +95,61 @@ export default function OrderPage() {
       </div>
 
       <div className="detail">
-        <section className="card">
-          <h2>Фото для печати</h2>
-          <a href={order.previewUrl} target="_blank" rel="noreferrer">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="preview" src={order.previewUrl} alt="Кадр, выбранный клиентом" />
-          </a>
-          <p className="muted small">Так клиент скадрировал фото. Именно это попадёт на панель.</p>
-          <div className="actions">
-            <a className="btn" href={order.printUrl}>
-              Скачать файл для печати
-            </a>
-            <a className="btn ghost" href={order.originalUrl}>
-              Оригинал
-            </a>
-          </div>
-          {order.lowResolution && (
-            <p className="notice">
-              Низкое разрешение: в кадре {px.width} × {px.height} px (≈ {dpi} dpi). Печать может
-              выйти мягкой. Предупредите клиента.
-            </p>
-          )}
-          <dl className="props">
-            <dt>Формат</dt>
-            <dd>{order.orientation === 'PORTRAIT' ? '30 × 40 см, вертикально' : '40 × 30 см, горизонтально'}</dd>
-            <dt>LED-подсветка</dt>
-            <dd>{order.led ? <b>Да, на батарейках</b> : 'Нет'}</dd>
-            <dt>Файл</dt>
-            <dd>
-              {order.photoOriginalName} · {mb} МБ · {order.photoWidth} × {order.photoHeight} px
-            </dd>
-            <dt>Кадр</dt>
-            <dd>
-              {px.width} × {px.height} px · ≈ {dpi} dpi
-            </dd>
-          </dl>
-        </section>
+        <div className="pictures">
+          {order.pictures.map((pic) => {
+            const px = pic.cropPixels;
+            const dpi = Math.round(Math.min(px.width, px.height) / (30 / 2.54));
+            const mb = (pic.photoBytes / 1024 / 1024).toFixed(1);
+            return (
+              <section className="card" key={pic.position}>
+                <h2>
+                  {many
+                    ? `Картина ${pic.position} из ${order.pictures.length}`
+                    : 'Фото для печати'}
+                </h2>
+                <a href={pic.previewUrl} target="_blank" rel="noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="preview" src={pic.previewUrl} alt="Кадр, выбранный клиентом" />
+                </a>
+                <p className="muted small">
+                  Так клиент скадрировал фото. Именно это попадёт на панель.
+                </p>
+                <div className="actions">
+                  <a className="btn" href={pic.printUrl}>
+                    Скачать файл для печати
+                  </a>
+                  <a className="btn ghost" href={pic.originalUrl}>
+                    Оригинал
+                  </a>
+                </div>
+                {pic.lowResolution && (
+                  <p className="notice">
+                    Низкое разрешение: в кадре {px.width} × {px.height} px (≈ {dpi} dpi). Печать
+                    может выйти мягкой. Предупредите клиента.
+                  </p>
+                )}
+                <dl className="props">
+                  <dt>Формат</dt>
+                  <dd>
+                    {pic.orientation === 'PORTRAIT'
+                      ? '30 × 40 см, вертикально'
+                      : '40 × 30 см, горизонтально'}
+                  </dd>
+                  <dt>LED-подсветка</dt>
+                  <dd>{pic.led ? <b>Да, на батарейках</b> : 'Нет'}</dd>
+                  <dt>Файл</dt>
+                  <dd>
+                    {pic.photoOriginalName} · {mb} МБ · {pic.photoWidth} × {pic.photoHeight} px
+                  </dd>
+                  <dt>Кадр</dt>
+                  <dd>
+                    {px.width} × {px.height} px · ≈ {dpi} dpi
+                  </dd>
+                </dl>
+              </section>
+            );
+          })}
+        </div>
 
         <div className="detailSide">
           <section className="card">

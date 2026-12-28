@@ -3,7 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { Order } from '@prisma/client';
 import { config } from '../config';
 import { maskLog } from '../logs/log.util';
-import { orderCode } from '../orders/order.util';
+import { orderCode, picturesOf } from '../orders/order.util';
 
 type Lang = 'lv' | 'ru' | 'en';
 
@@ -267,7 +267,10 @@ export class MailService {
   private rows(o: Order, t: (typeof TEXT)[Lang], pickupAddress: string): [string, string][] {
     return [
       [t.order, orderCode(o.number)],
-      [o.led ? t.productLed : t.product, money(o.priceCents)],
+      ...picturesOf(o).map((p): [string, string] => [
+        p.led ? t.productLed : t.product,
+        money(p.priceCents),
+      ]),
       [t.delivery, money(o.shippingCents)],
       [t.address, destination(o, t, pickupAddress)],
       [t.total, money(o.totalCents)],
@@ -312,7 +315,12 @@ export class MailService {
             ['Клиент', o.customerName],
             ['Телефон', o.phone],
             ['Email', o.email],
-            ['Формат', o.orientation === 'PORTRAIT' ? 'Вертикальный' : 'Горизонтальный'],
+            [
+              'Формат',
+              picturesOf(o)
+                .map((p) => (p.orientation === 'PORTRAIT' ? 'Вертикальный' : 'Горизонтальный'))
+                .join(', '),
+            ],
           ],
           button: config.adminUrl
             ? { label: 'Открыть заказ', url: `${config.adminUrl}/orders/${o.id}` }

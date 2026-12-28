@@ -187,7 +187,7 @@ export function HandVideo({ clip, photo, crop }: { clip: Clip; photo: string; cr
     <div
       ref={box}
       className="vizStage"
-      style={{ aspectRatio: `${clip.w} / ${clip.h}`, maxWidth: Math.round((MAX_HEIGHT * clip.w) / clip.h) }}
+      style={{ aspectRatio: `${clip.w} / ${clip.h}`, maxWidth: `calc(var(--viz-h, 560px) * ${clip.w / clip.h})` }}
     >
       <div
         className="vizWorld"
@@ -260,4 +260,3 @@ const SPARE = 0.012;
 /** Box the photo is drawn in before it is tilted, px. */
 const PANEL_W = 600;
 const PANEL_H = 800;
-const MAX_HEIGHT = 560;

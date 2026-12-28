@@ -59,6 +59,22 @@ export interface SessionUser {
 export type OrderStatus = 'NEW' | 'IN_PRODUCTION' | 'SHIPPED' | 'COMPLETED' | 'CANCELLED';
 export type PaymentStatus = 'UNPAID' | 'PAID' | 'REFUNDED';
 
+export interface OrderPicture {
+  position: number;
+  orientation: 'PORTRAIT' | 'LANDSCAPE';
+  led: boolean;
+  priceCents: number;
+  lowResolution: boolean;
+  photoOriginalName: string;
+  photoBytes: number;
+  photoWidth: number;
+  photoHeight: number;
+  cropPixels: { left: number; top: number; width: number; height: number };
+  previewUrl: string;
+  originalUrl: string;
+  printUrl: string;
+}
+
 export interface AdminOrder {
   id: string;
   code: string;
@@ -96,6 +112,8 @@ export interface AdminOrder {
   previewUrl: string;
   originalUrl: string;
   printUrl: string;
+  /** Every picture of the order, the first one included. */
+  pictures: OrderPicture[];
   account?: { email: string; name: string | null } | null;
 }
 
