@@ -17,6 +17,15 @@ export function logEvent(event: string, data: Data = {}) {
   }).catch(() => undefined);
 }
 
+const sent = new Set<string>();
+
+/** For steps that matter once per visit: the first field filled, a block first seen. */
+export function logOnce(event: string, data: Data = {}, key = event) {
+  if (sent.has(key)) return;
+  sent.add(key);
+  logEvent(event, data);
+}
+
 export const errorText = (e: unknown) =>
   (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).slice(0, 300);
 

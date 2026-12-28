@@ -11,7 +11,7 @@ import {
   upload,
 } from '../lib/api';
 import { heicToJpeg, isHeic, isIos } from '../lib/heic';
-import { errorText, logEvent } from '../lib/log';
+import { errorText, logEvent, logOnce } from '../lib/log';
 import { track } from './Analytics';
 import { useI18n } from '../lib/i18n';
 import { useSession } from '../lib/session';
@@ -220,9 +220,22 @@ export function OrderBuilder() {
     }
   }
 
+  // Steps of the form, once per visit and without what was typed.
+  useEffect(() => {
+    if (locker) logOnce('locker_chosen');
+  }, [locker]);
+  useEffect(() => {
+    if (city || street || postcode) logOnce('address_started');
+  }, [city, street, postcode]);
+  useEffect(() => {
+    if (name || email || phone) logOnce('contact_started');
+    if (name.trim().length > 1 && email.includes('@') && phone.trim().length > 4) logOnce('contact_filled');
+  }, [name, email, phone]);
+
   const openPicker = () => {
     const input = inputRef.current;
     if (!input) return;
+    logOnce('pick_click');
     // An iPhone that is not offered HEIC hands over a full-size JPEG by itself.
     input.accept = (isIos() ? ACCEPT : ACCEPT_HEIC).join(',');
     input.click();
@@ -230,15 +243,20 @@ export function OrderBuilder() {
 
   async function submit() {
     setError('');
-    if (!photo || !crop) return setError(t.errPhoto);
-    if (isLocker && !locker.trim()) return setError(t.errLocker);
+    // What stopped the order, without the values themselves.
+    const blocked = (what: string, text: string) => {
+      logEvent('submit_blocked', { what });
+      setError(text);
+    };
+    if (!photo || !crop) return blocked('photo', t.errPhoto);
+    if (isLocker && !locker.trim()) return blocked('locker', t.errLocker);
     if (!isLocker && !isPickup && (!city.trim() || !street.trim() || !postcode.trim())) {
-      return setError(t.errAddress);
+      return blocked('address', t.errAddress);
     }
     if (name.trim().length < 2 || !email.trim() || phone.trim().length < 5) {
-      return setError(t.errContact);
+      return blocked('contact', t.errContact);
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return setError(t.errEmail);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) return blocked('email', t.errEmail);
 
     const form = new FormData();
     form.append(
@@ -506,6 +524,7 @@ export function OrderBuilder() {
               onChange={(e) => {
                 setCountry(e.target.value);
                 setLocker('');
+                logEvent('country', { country: e.target.value });
               }}
             >
               {countries.map((c) => (
@@ -523,7 +542,10 @@ export function OrderBuilder() {
                   type="button"
                   className={`format plain ${wantsPickup === own ? 'active' : ''}`}
                   aria-pressed={wantsPickup === own}
-                  onClick={() => setWantsPickup(own)}
+                  onClick={() => {
+                    setWantsPickup(own);
+                    logEvent('delivery', { pickup: own });
+                  }}
                 >
                   {own ? t.shipPickup : t.shipLocker}
                   <small>{own ? t.free : money(pricing.shipping.LV)}</small>
@@ -604,7 +626,10 @@ export function OrderBuilder() {
                   type="button"
                   className={`format ${led === on ? 'active' : ''}`}
                   aria-pressed={led === on}
-                  onClick={() => setLed(on)}
+                  onClick={() => {
+                    setLed(on);
+                    logEvent('led', { on });
+                  }}
                 >
                   <span className={`shape p ${on ? 'glow' : ''}`} aria-hidden />
                   {on ? t.ledOn : t.ledOff}
