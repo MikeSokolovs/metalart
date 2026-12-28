@@ -2900,3 +2900,75 @@ input[type='range']::-moz-range-thumb {
   position: absolute;
   max-width: none;
 }
+
+/* Light option: one switch, off until chosen. */
+.ledSwitch {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.ledSwitch.on {
+  border-color: var(--ink);
+}
+.ledSwitch .shape {
+  grid-row: auto;
+}
+.ledSwitch.on .shape {
+  background: var(--heat);
+}
+.ledText {
+  display: grid;
+  gap: 2px;
+}
+.ledText b {
+  font-size: 16px;
+  font-weight: 600;
+}
+.ledText small {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.ledSwitch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ledKnob {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--line-strong);
+  transition: background 0.2s;
+}
+.ledKnob::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(23, 20, 15, 0.3);
+  transition: transform 0.2s;
+}
+.ledSwitch.on .ledKnob {
+  background: var(--ink);
+}
+.ledSwitch.on .ledKnob::after {
+  transform: translateX(18px);
+}
+.ledSwitch input:focus-visible ~ .ledKnob {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

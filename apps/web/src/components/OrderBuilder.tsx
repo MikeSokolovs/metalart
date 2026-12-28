@@ -638,36 +638,35 @@ export function OrderBuilder() {
             </label>
           </div>
 
-          <div className="ledBlock">
-            <span className="ledLabel">{t.ledLabel}</span>
-            <div className="formatRow" role="group" aria-label={t.ledLabel}>
-              {([false, true] as const).map((on) => (
-                <button
-                  key={String(on)}
-                  type="button"
-                  className={`format ${led === on ? 'active' : ''}`}
-                  aria-pressed={led === on}
-                  onClick={() => {
-                    setLed(on);
-                    logEvent('led', { on });
-                  }}
-                >
-                  <span className={`shape p ${on ? 'glow' : ''}`} aria-hidden />
-                  {on ? t.ledOn : t.ledOff}
-                  <small>
-                    {money(on ? ledPrintCents : pricing.printCents)}
-                    {on ? ` · ${t.ledOnNote}` : ''}
-                  </small>
-                </button>
-              ))}
-            </div>
-          </div>
+          <label className={`ledSwitch ${led ? 'on' : ''}`}>
+            <span className="shape p glow" aria-hidden />
+            <span className="ledText">
+              <b>{t.ledOn}</b>
+              <small>{t.ledOnNote}</small>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={led}
+              onChange={(e) => {
+                setLed(e.target.checked);
+                logEvent('led', { on: e.target.checked });
+              }}
+            />
+            <span className="ledKnob" aria-hidden />
+          </label>
 
           <div className="summary">
             <div>
-              <span>{led ? t.sumPrintLed : t.sumPrint}</span>
-              <span>{money(printCents)}</span>
+              <span>{t.sumPrint}</span>
+              <span>{money(pricing.printCents)}</span>
             </div>
+            {led && (
+              <div>
+                <span>{t.ledOn}</span>
+                <span>{money(ledPrintCents - pricing.printCents)}</span>
+              </div>
+            )}
             <div>
               <span>{isPickup ? t.shipPickup : t.sumShipping}</span>
               <span>{isPickup ? t.free : money(shippingCents)}</span>
