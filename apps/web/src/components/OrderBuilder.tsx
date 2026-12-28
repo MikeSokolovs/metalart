@@ -227,8 +227,14 @@ export function OrderBuilder() {
   useEffect(() => {
     if (city || street || postcode) logOnce('address_started');
   }, [city, street, postcode]);
+  // Typed by the visitor: contacts filled in from the account do not count.
+  const contactTyped = useRef(false);
+  const typed = () => {
+    contactTyped.current = true;
+    logOnce('contact_started');
+  };
   useEffect(() => {
-    if (name || email || phone) logOnce('contact_started');
+    if (!contactTyped.current) return;
     if (name.trim().length > 1 && email.includes('@') && phone.trim().length > 4) logOnce('contact_filled');
   }, [name, email, phone]);
 
@@ -604,16 +610,16 @@ export function OrderBuilder() {
           )}
           <label className="field">
             <span>{t.name}</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} />
+            <input value={name} onChange={(e) => (typed(), setName(e.target.value))} autoComplete="name" maxLength={120} />
           </label>
           <div className="fieldRow">
             <label className="field">
               <span>{t.email}</span>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={200} />
+              <input type="email" value={email} onChange={(e) => (typed(), setEmail(e.target.value))} autoComplete="email" maxLength={200} />
             </label>
             <label className="field">
               <span>{t.phone}</span>
-              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" maxLength={30} placeholder="+371" />
+              <input type="tel" value={phone} onChange={(e) => (typed(), setPhone(e.target.value))} autoComplete="tel" maxLength={30} placeholder="+371" />
             </label>
           </div>
 
