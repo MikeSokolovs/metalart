@@ -48,12 +48,12 @@ function Stage({
   scene,
   photo,
   crop,
-  moving,
+  large,
 }: {
   scene: Scene;
   photo: string;
   crop: Crop;
-  moving?: boolean;
+  large?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [k, setK] = useState(0);
@@ -74,10 +74,6 @@ function Stage({
   );
   const pw = Math.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1]);
   const ph = Math.hypot(quad[3][0] - quad[0][0], quad[3][1] - quad[0][1]);
-  const cx = ((quad[0][0] + quad[2][0]) / 2 / scene.w) * 100;
-  const cy = ((quad[0][1] + quad[2][1]) / 2 / scene.h) * 100;
-  // The camera comes close enough for the panel to take about 60% of the width.
-  const zoomTo = Math.min(2, Math.max(1.15, 0.6 / (pw / scene.w)));
 
   return (
     <div
@@ -86,19 +82,16 @@ function Stage({
       style={{
         aspectRatio: `${scene.w} / ${scene.h}`,
         // A tall room is limited by height, so it is narrowed, never cut.
-        maxWidth: moving ? Math.round((MAX_HEIGHT * scene.w) / scene.h) : undefined,
+        maxWidth: large ? Math.round((MAX_HEIGHT * scene.w) / scene.h) : undefined,
       }}
     >
       <div
-        className={`vizWorld ${moving ? 'moving' : ''}`}
+        className="vizWorld"
         style={{
           width: scene.w,
           height: scene.h,
           transform: `scale(${k})`,
           visibility: k ? 'visible' : 'hidden',
-          ['--viz-origin' as string]: `${cx}% ${cy}%`,
-          ['--viz-from' as string]: 1 + (zoomTo - 1) * 0.4,
-          ['--viz-to' as string]: zoomTo,
         }}
       >
         <div className="vizCam">
@@ -159,7 +152,7 @@ export function ScenePreview({
   return (
     <div className="viz">
       <h4 className="vizTitle">{title}</h4>
-      <Stage key={current.id} scene={current} photo={photo} crop={crop} moving />
+      <Stage key={current.id} scene={current} photo={photo} crop={crop} large />
       <div className="vizThumbs">
         {scenes.map((s) => (
           <button

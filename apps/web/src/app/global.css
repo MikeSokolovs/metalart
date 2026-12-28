@@ -2755,17 +2755,6 @@ input[type='range']::-moz-range-thumb {
   inset: 0;
   transform-origin: var(--viz-origin, 50% 50%);
 }
-.vizWorld.moving .vizCam {
-  animation: vizCam 8s ease-in-out infinite alternate;
-}
-@keyframes vizCam {
-  from {
-    transform: scale(var(--viz-from, 1));
-  }
-  to {
-    transform: scale(var(--viz-to, 1.14));
-  }
-}
 .vizRoom {
   display: block;
   width: 100%;
@@ -2832,9 +2821,4 @@ input[type='range']::-moz-range-thumb {
 }
 .vizThumb.active {
   outline-color: var(--ink);
-}
-@media (prefers-reduced-motion: reduce) {
-  .vizWorld.moving .vizCam {
-    animation: none;
-  }
 }
