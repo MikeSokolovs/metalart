@@ -117,7 +117,15 @@ export default function MyOrdersPage() {
                         {o.lockerName && <small>{o.lockerName}</small>}
                         {o.trackingNumber && (
                           <small>
-                            {t.tracking}: <b>{o.trackingNumber}</b>
+                            {t.tracking}:{' '}
+                            <a
+                              href={`https://parcelsapp.com/en/tracking/${encodeURIComponent(o.trackingNumber)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ textDecoration: 'underline' }}
+                            >
+                              <b>{o.trackingNumber}</b>
+                            </a>
                           </small>
                         )}
                       </dd>

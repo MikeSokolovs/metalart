@@ -113,11 +113,15 @@ const destination = (o: Order, t: (typeof TEXT)[Lang], pickupAddress: string) =>
     ? `${t.pickup}: ${pickupAddress || t.pickupLater}`
     : o.lockerName ?? [o.street, o.city, o.postcode, o.country].filter(Boolean).join(', ');
 
+/** Public page that follows a parcel by its number. */
+const trackingUrl = (n: string) => `https://parcelsapp.com/en/tracking/${encodeURIComponent(n)}`;
+
 /** One plain layout for every letter: rows of label/value and an optional button. */
 function layout(opts: {
   title: string;
   lines: string[];
-  rows: [string, string][];
+  /** Label, value and an optional link for the value. */
+  rows: [string, string, string?][];
   button?: { label: string; url: string };
   footer?: string;
 }) {
@@ -125,8 +129,8 @@ function layout(opts: {
   // (addresses, e-mails) got squeezed into a few letters per line.
   const rows = opts.rows
     .map(
-      ([k, v]) =>
-        `<tr><td style="padding:10px 0;border-top:1px solid #eee9df"><div style="font-size:13px;line-height:1.3;color:#7a7468">${esc(k)}</div><div style="padding-top:3px;font-size:16px;line-height:1.4;color:#17140f;word-break:break-word">${esc(v)}</div></td></tr>`,
+      ([k, v, url]) =>
+        `<tr><td style="padding:10px 0;border-top:1px solid #eee9df"><div style="font-size:13px;line-height:1.3;color:#7a7468">${esc(k)}</div><div style="padding-top:3px;font-size:16px;line-height:1.4;color:#17140f;word-break:break-word">${url ? `<a href="${esc(url)}" target="_blank" style="color:#17140f;text-decoration:underline">${esc(v)}</a>` : esc(v)}</div></td></tr>`,
     )
     .join('');
   const pad = 'padding-left:24px;padding-right:24px';
@@ -145,7 +149,7 @@ ${opts.button ? `<tr><td style="${pad};padding-top:20px"><a href="${esc(opts.but
     '',
     ...opts.lines,
     '',
-    ...opts.rows.map(([k, v]) => `${k}: ${v}`),
+    ...opts.rows.map(([k, v, url]) => `${k}: ${v}${url ? ` ${url}` : ''}`),
     ...(opts.button ? ['', `${opts.button.label}: ${opts.button.url}`] : []),
     ...(opts.footer ? ['', opts.footer] : []),
   ].join('\n');
@@ -335,7 +339,9 @@ export class MailService {
         rows: [
           [t.order, code],
           [t.address, destination(o, t, pickupAddress)],
-          ...(o.trackingNumber ? ([[t.tracking, o.trackingNumber]] as [string, string][]) : []),
+          ...(o.trackingNumber
+            ? ([[t.tracking, o.trackingNumber, trackingUrl(o.trackingNumber)]] as [string, string, string][])
+            : []),
         ],
         button: { label: t.myOrders, url: `${config.siteUrl}/${langOf(o)}/orders` },
         footer: this.footer(o),
