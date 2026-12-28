@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { matrixFor, type Quad } from '../lib/scenes';
+import { grow, matrixFor, type Quad } from '../lib/scenes';
 import type { Crop } from './Cropper';
 
 export interface Clip {
@@ -9,6 +9,8 @@ export interface Clip {
   name: string;
   w: number;
   h: number;
+  /** Corners of the panel in the poster, shares of the picture. */
+  still: Quad;
 }
 
 interface Track {
@@ -76,16 +78,17 @@ export function HandVideo({ clip, photo, crop }: { clip: Clip; photo: string; cr
       const q = track.quads[Math.min(track.quads.length - 1, Math.round(time * track.fps))];
       if (!q) return;
       const quad = [0, 2, 4, 6].map((i) => [(q[i] / 10000) * clip.w, (q[i + 1] / 10000) * clip.h]) as Quad;
-      p.style.transform = matrixFor(PANEL_W, PANEL_H, quad);
+      // The photo is laid a little wider than the tracked face, so no green rim is left at a tilt.
+      p.style.transform = matrixFor(PANEL_W, PANEL_H, grow(quad, SPARE));
 
       ctx.drawImage(v, 0, 0, W, H);
       // Only the box around the panel is keyed: greens elsewhere in the room stay.
       const xs = [q[0], q[2], q[4], q[6]];
       const ys = [q[1], q[3], q[5], q[7]];
-      const x0 = Math.max(0, Math.floor((Math.min(...xs) / 10000) * W) - 6);
-      const y0 = Math.max(0, Math.floor((Math.min(...ys) / 10000) * H) - 6);
-      const x1 = Math.min(W, Math.ceil((Math.max(...xs) / 10000) * W) + 6);
-      const y1 = Math.min(H, Math.ceil((Math.max(...ys) / 10000) * H) + 6);
+      const x0 = Math.max(0, Math.floor((Math.min(...xs) / 10000) * W) - 16);
+      const y0 = Math.max(0, Math.floor((Math.min(...ys) / 10000) * H) - 16);
+      const x1 = Math.min(W, Math.ceil((Math.max(...xs) / 10000) * W) + 16);
+      const y1 = Math.min(H, Math.ceil((Math.max(...ys) / 10000) * H) + 16);
       if (x1 <= x0 || y1 <= y0) return;
       const img = ctx.getImageData(x0, y0, x1 - x0, y1 - y0);
       const d = img.data;
@@ -113,8 +116,13 @@ export function HandVideo({ clip, photo, crop }: { clip: Clip; photo: string; cr
             const v = ea[j] * x + eb[j] * y + ec[j];
             if (v < inside) inside = v;
           }
-          if (inside < -1) continue;
           const i = ((y - y0) * bw + (x - x0)) * 4;
+          if (inside < -3) {
+            // Past the face: a leftover green edge is shown as plain metal.
+            const far = d[i] > d[i + 2] ? d[i] : d[i + 2];
+            if (d[i + 1] > far) d[i + 1] = far;
+            continue;
+          }
           const r = d[i];
           const g = d[i + 1];
           const b = d[i + 2];
@@ -123,7 +131,7 @@ export function HandVideo({ clip, photo, crop }: { clip: Clip; photo: string; cr
           // Skin is redder than green; the face of the panel never is, even under a white reflection.
           if (green <= -12) continue;
           let key = green >= 2 ? 1 : (green + 12) / 14;
-          if (inside < 1) key *= (inside + 1) / 2;
+          if (inside < -1) key *= (inside + 3) / 2;
           // What the gloss adds to the plain green: light where a window shows, shade where it is darker.
           const low = r < b ? r : b;
           const light = low > l0 ? (low - l0) / (235 - l0) : 0;
@@ -206,6 +214,49 @@ export function HandVideo({ clip, photo, crop }: { clip: Clip; photo: string; cr
   );
 }
 
+/** The clip's first frame with the photo on the panel, for the row of previews. */
+export function HandThumb({ clip, photo, crop }: { clip: Clip; photo: string; crop: Crop }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setK(el.clientWidth / clip.w);
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [clip.w]);
+  const quad = grow(clip.still.map(([x, y]) => [x * clip.w, y * clip.h]) as Quad, SPARE);
+  return (
+    <div ref={box} className="vizStage" style={{ aspectRatio: `${clip.w} / ${clip.h}` }}>
+      <div
+        className="vizWorld"
+        style={{ width: clip.w, height: clip.h, transform: `scale(${k})`, visibility: k ? 'visible' : 'hidden' }}
+      >
+        <div className="vizPanel bare" style={{ width: PANEL_W, height: PANEL_H, transform: matrixFor(PANEL_W, PANEL_H, quad) }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo}
+            alt=""
+            draggable={false}
+            style={{
+              width: PANEL_W / crop.w,
+              height: PANEL_H / crop.h,
+              left: (-crop.x * PANEL_W) / crop.w,
+              top: (-crop.y * PANEL_H) / crop.h,
+            }}
+          />
+        </div>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="vizCanvas" src={`/video/${clip.name}.webp`} alt="" />
+    </div>
+  );
+}
+
+/** How much wider than the tracked face the photo is laid. */
+const SPARE = 0.012;
 /** Box the photo is drawn in before it is tilted, px. */
 const PANEL_W = 600;
 const PANEL_H = 800;

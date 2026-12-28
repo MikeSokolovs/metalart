@@ -4,11 +4,21 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { logEvent, logOnce } from '../lib/log';
 import { grow, matrixFor, SCENES, type Scene } from '../lib/scenes';
 import type { Crop } from './Cropper';
-import { HandVideo, type Clip } from './HandVideo';
+import { HandThumb, HandVideo, type Clip } from './HandVideo';
 
 /** Filmed panels the photo is put on, by format. */
 const CLIPS: Partial<Record<'PORTRAIT' | 'LANDSCAPE', Clip>> = {
-  PORTRAIT: { name: 'viz-hand-p', w: 600, h: 800 },
+  PORTRAIT: {
+    name: 'viz-hand-p',
+    w: 600,
+    h: 800,
+    still: [
+      [0.1263, 0.1023],
+      [0.8846, 0.0945],
+      [0.8897, 0.9083],
+      [0.1151, 0.9083],
+    ],
+  },
 };
 const VIDEO = 'video';
 
@@ -181,8 +191,7 @@ export function ScenePreview({
               logEvent('viz_pick', { scene: VIDEO });
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="vizPoster" src={`/video/${clip.name}.webp`} alt="" />
+            <HandThumb clip={clip} photo={photo} crop={crop} />
           </button>
         )}
         {scenes.map((s) => (
