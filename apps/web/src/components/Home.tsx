@@ -178,7 +178,7 @@ export function Home() {
             </h1>
             <p className="heroText">{t.heroText}</p>
             <div className="heroActions">
-              <Link className="btn btnLarge" href={href('#order')}>
+              <Link className="btn btnLarge" href={href('/constructor')}>
                 {t.heroCta}
                 <Arrow />
               </Link>
@@ -460,7 +460,7 @@ export function Home() {
             <div className="ctaCopy">
               <h2>{t.ctaTitle}</h2>
               <p>{t.ctaText}</p>
-              <Link className="btn btnLarge btnLight" href={href('#order')}>
+              <Link className="btn btnLarge btnLight" href={href('/constructor')}>
                 {t.heroCta}
                 <Arrow />
               </Link>
@@ -494,7 +494,7 @@ export function Home() {
         <span>
           <b>{money(pricing.printCents)}</b> · 30 × 40
         </span>
-        <Link className="btn" href={href('#order')} tabIndex={sticky ? 0 : -1}>
+        <Link className="btn" href={href('/constructor')} tabIndex={sticky ? 0 : -1}>
           {t.stickyCta}
         </Link>
       </div>

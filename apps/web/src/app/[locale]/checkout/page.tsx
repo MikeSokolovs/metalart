@@ -10,7 +10,7 @@ export default function CheckoutPage() {
   return (
     <main className="section sectionTint cartPage">
       <div className="wrap">
-        <Link className="backLink" href={`/${locale}#order`}>
+        <Link className="backLink" href={`/${locale}/constructor`}>
           ← {t.back}
         </Link>
         <OrderBuilder stage="checkout" />

@@ -94,7 +94,7 @@ export function OrderBuilder({
   // Finished pictures wait in the cart, which outlives a reload of the page.
   const { items: cart, loaded } = useCart();
   const goTo = (next: 'build' | 'checkout') =>
-    router.push(next === 'build' ? `/${locale}#order` : `/${locale}/checkout`);
+    router.push(next === 'build' ? `/${locale}/constructor` : `/${locale}/checkout`);
   const [view, setView] = useState<View>(CENTER);
 
   const [country, setCountry] = useState('LV');
@@ -406,7 +406,7 @@ export function OrderBuilder({
           {loaded && (
             <div className="drawerEmpty">
               <p>{t.cartEmpty}</p>
-              <Link className="btn" href={`/${locale}#order`}>
+              <Link className="btn" href={`/${locale}/constructor`}>
                 {t.uploadCta}
               </Link>
             </div>
@@ -592,7 +592,7 @@ export function OrderBuilder({
                       </span>
                       <span className="recapText">
                         <b>
-                          <Link href={`/${locale}/cart/${item.id}`}>
+                          <Link href={`/${locale}/constructor/${item.id}`}>
                             {item.led ? t.sumPrintLed : t.sumPrint}
                           </Link>
                         </b>

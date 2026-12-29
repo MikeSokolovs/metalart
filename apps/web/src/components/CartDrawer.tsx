@@ -39,7 +39,7 @@ export function CartDrawer() {
   // "Add a picture" leads to the builder on the home page, "checkout" to its own page.
   const toForm = (stage: 'build' | 'checkout') => {
     cart.show(false);
-    router.push(stage === 'build' ? `/${locale}#order` : `/${locale}/checkout`);
+    router.push(stage === 'build' ? `/${locale}/constructor` : `/${locale}/checkout`);
   };
 
   return (
@@ -88,7 +88,7 @@ export function CartDrawer() {
                 <li key={item.id}>
                   <Link
                     className="drawerOpen"
-                    href={`/${locale}/cart/${item.id}`}
+                    href={`/${locale}/constructor/${item.id}`}
                     aria-label={t.cartEdit}
                     onClick={() => cart.show(false)}
                   >
@@ -115,7 +115,7 @@ export function CartDrawer() {
                   <span className="drawerText">
                     <Link
                       className="drawerTitle"
-                      href={`/${locale}/cart/${item.id}`}
+                      href={`/${locale}/constructor/${item.id}`}
                       onClick={() => cart.show(false)}
                     >
                       {item.led ? t.sumPrintLed : t.sumPrint}

@@ -112,7 +112,7 @@ export default function OrderResultPage() {
                       {t.payNow} {money(order.totalCents)}
                     </button>
                   )}
-                <Link className="btn btnGhost" href={`/${locale}#order`}>
+                <Link className="btn btnGhost" href={`/${locale}/constructor`}>
                   {t.doneAgain}
                 </Link>
               </div>

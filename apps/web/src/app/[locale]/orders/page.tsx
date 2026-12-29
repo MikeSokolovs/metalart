@@ -42,7 +42,7 @@ export default function MyOrdersPage() {
         <div className="pageHead">
           <h1 className="sectionTitle">{t.ordersTitle}</h1>
           {user && (
-            <Link className="btn" href={href('#order')}>
+            <Link className="btn" href={href('/constructor')}>
               {t.ordersNew}
             </Link>
           )}

@@ -33,7 +33,7 @@ export default function CartPicturePage() {
   }, [item, value]);
 
   const back = () => {
-    router.push(`/${locale}#order`);
+    router.push(`/${locale}/constructor`);
     cart.show(true);
   };
   const pricing = config.pricing;
@@ -41,7 +41,7 @@ export default function CartPicturePage() {
   return (
     <main className="section sectionTint cartPage">
       <div className="wrap">
-        <Link className="backLink" href={`/${locale}#order`}>
+        <Link className="backLink" href={`/${locale}/constructor`}>
           ← {t.back}
         </Link>
         <div className="orderCard">
@@ -83,7 +83,7 @@ export default function CartPicturePage() {
             loaded && (
               <div className="drawerEmpty">
                 <p>{t.cartMissing}</p>
-                <Link className="btn" href={`/${locale}#order`}>
+                <Link className="btn" href={`/${locale}/constructor`}>
                   {t.uploadCta}
                 </Link>
               </div>
